@@ -856,6 +856,7 @@ function clientBillingLabel(billing){
 
 // ---- Données Projets ----
 var projectsData = [];
+loadState();
 function projectRateInfo(p){
   if(p.billingMode==="budget") return {badge:true, text:"Budget "+p.budgetAmount+" €"};
   if(p.billingMode==="custom") return {badge:false, text:p.customAmount+" €/"+(p.customUnit==="day"?"j":"h")};
@@ -1589,7 +1590,7 @@ function persistState(){
     localStorage.setItem("tt_projects", JSON.stringify(projectsData));
     localStorage.setItem("tt_entries", JSON.stringify(timeEntries));
     localStorage.setItem("tt_running", JSON.stringify({id: ttsRunningId, since: ttsRunningSince}));
-  }catch(e){ /* stockage indisponible, on continue sans planter */ }
+  }catch(e){ console.warn("TimeTrack — sauvegarde impossible :", e); }
 }
 function loadState(){
   try{
@@ -1605,9 +1606,8 @@ function loadState(){
       ttsRunningId = parsed.id;
       ttsRunningSince = parsed.since || Date.now();
     }
-  }catch(err){ /* rien de sauvegardé ou données corrompues : on garde l'état neutre */ }
+  }catch(err){ console.warn("TimeTrack — chargement impossible :", err); }
 }
-loadState();
 ttrRenderAll();
 ttsRenderPeriod();
 ttsRenderEntries();
