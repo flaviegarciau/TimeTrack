@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>TimeTrack</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111111'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='white' stroke-width='1.6'/%3E%3Cline x1='16' y1='16' x2='16' y2='11' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='16' y1='16' x2='19.5' y2='16' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#F1EFE8; padding:24px; }
+  .sidebar { width:200px; background:#FAFAF9; border-right:1px solid #E5E3DA; padding:16px 12px; display:flex; flex-direction:column; gap:2px; }
+  .logo { display:flex; align-items:center; gap:8px; padding:4px 8px 18px; }
+  .logo-mark { width:22px; height:22px; border-radius:6px; background:#000; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:600; }
+  .logo-text { font-size:14px; font-weight:500; color:#111; }
+  .cat-label { font-size:11px; color:#B4B2A9; text-transform:uppercase; letter-spacing:0.04em; margin:14px 8px 4px; }
+  .cat-label:first-of-type { margin-top:8px; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; background:transparent; border:none; cursor:pointer; text-align:left; width:100%; font-size:13px; color:#333331; font-family:inherit; }
+  .nav-item.active { background:#EEEDFE; color:#3C3489; font-weight:500; }
+  .nav-item svg { flex-shrink:0; }
+  .settings-row { margin-top:auto; padding:8px 10px; font-size:13px; color:#333331; }
+  .content { flex:1; padding:20px 24px; min-width:0; }
+  .view { display:none; }
+  .view.active { display:block; }
+  input, select, button { font-family:inherit; }
+  input[type=text], input[type=number], input[type=date] { height:32px; border:1px solid #E5E3DA; border-radius:8px; padding:0 12px; font-size:13px; background-color:#fff; -moz-appearance:textfield; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+  select { height:32px; border:1px solid #E5E3DA; border-radius:8px; padding:0 32px 0 12px; font-size:12px; background-color:#fff; appearance:none; -webkit-appearance:none; -moz-appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1L5 5L9 1' stroke='%235F5E5A' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"); background-repeat:no-repeat; background-position:right 12px center; }
+  .btn { display:inline-flex; align-items:center; gap:6px; border-radius:8px; font-size:12px; cursor:pointer; border:1px solid #E5E3DA; background:transparent; color:#111; height:32px; padding:0 14px; }
+  .btn-dark { background:#111; color:#fff; border:none; }
+  .btn-ghost { background:transparent; }
+  .row-between { display:flex; align-items:center; justify-content:space-between; }
+  .muted { color:#5F5E5A; }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; flex-shrink:0; }
+  .divider-row { padding:12px 0; border-bottom:1px solid #F1EFE8; }
+  .badge-forfait { font-size:11px; font-weight:500; padding:3px 10px; border-radius:999px; background:#EEEDFE; color:#3C3489; white-space:nowrap; }
+  .tab { font-size:13px; padding:0 0 10px; background:transparent; border:none; border-bottom:2px solid transparent; color:#5F5E5A; cursor:pointer; font-family:inherit; }
+  .tab.active { border-bottom-color:#534AB7; color:#111; font-weight:500; }
+  .app-shell { display:flex; background:#FFFFFF; border:1px solid #E5E3DA; border-radius:12px; overflow:hidden; min-height:600px; max-width:920px; margin:0 auto; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+  .quickstart { display:none; position:absolute; top:38px; background:#fff; border:1px solid #E5E3DA; border-radius:10px; padding:14px; width:240px; box-shadow:0 8px 24px rgba(0,0,0,0.10); z-index:20; }
+  .quickstart.open { display:block; }
+  .quickstart input, .quickstart select { width:100%; margin-bottom:8px; }
+  .toggle-group { position:relative; display:flex; background:#F1EFE8; border-radius:8px; padding:2px; width:fit-content; }
+  .toggle-bg { position:absolute; top:2px; left:2px; height:28px; background:#fff; border-radius:6px; box-shadow:0 1px 2px rgba(0,0,0,0.06); transition:left 0.2s ease, width 0.2s ease; }
+  .toggle-btn { position:relative; z-index:1; height:28px; padding:0 14px; font-size:12px; border:none; background:transparent; cursor:pointer; font-family:inherit; color:#5F5E5A; transition:color 0.2s ease; display:inline-flex; align-items:center; justify-content:center; }
+  .toggle-btn.active { color:#111; font-weight:500; }
+  .btn-sm { height:28px; padding:0 10px; font-size:11px; }
+  .link-btn { background:transparent; border:none; color:#111; font-size:12px; cursor:pointer; font-family:inherit; text-decoration:underline; padding:0; }
+  .tts-hand { transform-origin:8px 8px; animation:ttsClockSpin 2s linear infinite; }
+  @keyframes ttsClockSpin { to { transform:rotate(360deg); } }
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(17,17,17,0.4); align-items:center; justify-content:center; z-index:100; }
+  .modal-overlay.open { display:flex; }
+  .modal-box { background:#fff; border-radius:12px; padding:24px; width:380px; max-height:82vh; overflow:auto; }
+  .field-label { font-size:12px; color:#5F5E5A; margin:0 0 4px; display:block; }
+  .field-input { width:100%; margin-bottom:14px; }
+  textarea.field-input { font-family:inherit; padding:8px 12px; border:1px solid #E5E3DA; border-radius:8px; font-size:13px; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <div class="sidebar">
+    <div class="logo"><span class="logo-mark">T</span><span class="logo-text">TimeTrack</span></div>
+
+    <button class="btn btn-dark" style="width:100%; justify-content:center; margin-bottom:14px;" onclick="openTimerModal()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.8V8L10.2 9.6"/></svg>
+      <span>Timer</span>
+    </button>
+
+    <p class="cat-label">Suivi des temps</p>
+    <button class="nav-item" data-view="timesheet" onclick="ttNav(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.8V8L10.2 9.6"/></svg><span>Feuille de temps</span></button>
+
+    <p class="cat-label">Organisation</p>
+    <button class="nav-item" data-view="projects" onclick="ttNav(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5C2 3.7 2.7 3 3.5 3H6.5L8 4.5H12.5C13.3 4.5 14 5.2 14 6V11.5C14 12.3 13.3 13 12.5 13H3.5C2.7 13 2 12.3 2 11.5V4.5Z"/></svg><span>Projets</span></button>
+    <button class="nav-item" data-view="clients" onclick="ttNav(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.8" r="2.3"/><path d="M1.8 13C1.8 10.5 3.7 8.7 6 8.7C8.3 8.7 10.2 10.5 10.2 13"/><path d="M10.3 6.1C11.1 6.3 11.7 7 11.7 7.9C11.7 8.7 11.2 9.4 10.5 9.7"/><path d="M11 9.9C12.7 10.3 14 11.5 14 13.3"/></svg><span>Clients</span></button>
+
+    <p class="cat-label">Bilan</p>
+    <button class="nav-item active" data-view="reports" onclick="ttNav(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13V7.5"/><path d="M8 13V3"/><path d="M13 13V9.8"/></svg><span>Rapports</span></button>
+
+    <div class="settings-row">Réglages</div>
+  </div>
+
+  <div class="content">
+
+    <div class="view" data-view="timesheet">
+      <div class="row-between" style="margin-bottom:24px;">
+        <p style="font-size:20px; font-weight:600; margin:0;">Feuille de temps</p>
+      </div>
+
+      <div class="row-between" style="margin-bottom:0; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn btn-dark" style="width:28px; height:28px; padding:0; justify-content:center;" onclick="ttsAddEntry()" aria-label="Ajouter une entrée">+</button>
+          <button class="btn" style="width:28px; height:28px; padding:0; justify-content:center;" onclick="ttsPeriodNav(-1)" aria-label="Période précédente">‹</button>
+          <span id="tts-period-label" style="font-size:14px; font-weight:500; display:inline-block; width:150px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Aujourd'hui</span>
+          <button class="btn" style="width:28px; height:28px; padding:0; justify-content:center;" onclick="ttsPeriodNav(1)" aria-label="Période suivante">›</button>
+          <button id="tts-today-btn" class="link-btn" onclick="ttsGoToday()" style="display:none;">Retour à aujourd'hui</button>
+        </div>
+        <div class="toggle-group" id="tts-toggle-group">
+          <div class="toggle-bg" id="tts-toggle-bg"></div>
+          <button class="toggle-btn active" data-mode="day" onclick="ttsToggleMode(this)">Jour</button>
+          <button class="toggle-btn" data-mode="week" onclick="ttsToggleMode(this)">Semaine</button>
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid #F1EFE8; margin:16px 0;" />
+
+      <div id="tts-table-header"></div>
+
+      <div id="tts-rows"></div>
+      <div id="tts-total-row"></div>
+    </div>
+
+    <div class="view" data-view="projects">
+      <div class="row-between" style="margin-bottom:24px;">
+        <p style="font-size:20px; font-weight:600; margin:0;">Projets</p>
+        <button class="btn btn-dark" onclick="openProjectModal()">+ Nouveau projet</button>
+      </div>
+      <div style="display:flex; gap:20px; border-bottom:1px solid #F1EFE8; margin-bottom:16px;">
+        <button class="tab active" data-status="active" onclick="ttpTabSwitch(this)">Actifs</button>
+        <button class="tab" data-status="archived" onclick="ttpTabSwitch(this)">Archivés</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:14px; flex-wrap:wrap;">
+        <input id="ttp-search" type="text" oninput="ttpRender()" placeholder="Rechercher un projet ou client" style="flex:1; min-width:160px;" />
+        <select id="ttp-client" onchange="ttpRender()"></select>
+        <select id="ttp-sort" onchange="ttpRender()">
+          <option value="name">Trier : nom</option>
+          <option value="client">Trier : client</option>
+        </select>
+      </div>
+      <div id="ttp-list" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;"></div>
+    </div>
+
+    <div class="view" data-view="project-detail" id="project-detail-view">
+      <button class="link-btn" style="color:#111; text-decoration:none; margin-bottom:20px;" onclick="closeProjectDetail()">‹ Retour aux projets</button>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+        <span id="pd-avatar"></span>
+        <div>
+          <p id="pd-name" style="font-size:20px; font-weight:600; margin:0;"></p>
+          <p id="pd-client" style="font-size:13px; margin:8px 0 0;" class="muted"></p>
+        </div>
+      </div>
+      <div id="pd-metrics" style="margin:20px 0 28px;"></div>
+      <p style="font-size:13px; font-weight:500; margin:0 0 10px;">Entrées récentes</p>
+      <div id="pd-entries"></div>
+    </div>
+
+    <div class="view" data-view="clients">
+      <div class="row-between" style="margin-bottom:24px;">
+        <p style="font-size:20px; font-weight:600; margin:0;">Clients</p>
+        <button class="btn btn-dark" onclick="openClientModal()">+ Nouveau client</button>
+      </div>
+      <input id="cl-search" type="text" placeholder="Rechercher un client" oninput="renderClients()" style="width:100%; margin-bottom:16px;" />
+      <div style="display:grid; grid-template-columns:1fr 160px 140px 70px 90px; column-gap:16px; padding:0 0 8px; font-size:11px; color:#B4B2A9; text-transform:uppercase; letter-spacing:0.03em;">
+        <span>Client</span><span>Contact</span><span>Tarif</span><span style="text-align:right;">Projets</span><span style="text-align:right;">Actions</span>
+      </div>
+      <div id="cl-list"></div>
+    </div>
+
+    <div class="view active" data-view="reports">
+      <p style="font-size:20px; font-weight:600; margin:0 0 24px;">Rapports</p>
+      <div class="row-between" style="margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <select id="ttr-granularity" onchange="ttrGranularityChange()">
+            <option value="week">Semaine</option>
+            <option value="month" selected>Mois</option>
+            <option value="quarter">Trimestre</option>
+            <option value="year">Année</option>
+          </select>
+          <button class="btn" style="width:28px; height:28px; padding:0; justify-content:center;" onclick="ttrPeriodNav(-1)" aria-label="Période précédente">‹</button>
+          <span id="ttr-period-label" style="font-size:14px; font-weight:500; display:inline-block; width:150px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Juillet 2026</span>
+          <button class="btn" style="width:28px; height:28px; padding:0; justify-content:center;" onclick="ttrPeriodNav(1)" aria-label="Période suivante">›</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <select id="ttr-client-filter" onchange="ttrRenderAll()">
+            <option value="all">Tous les clients</option>
+          </select>
+          <button class="btn" onclick="ttrExport('CSV')">↓ CSV</button>
+          <button class="btn" onclick="ttrExport('PDF')">↓ PDF</button>
+        </div>
+      </div>
+
+      <div style="background:#fff; border:1px solid #E5E3DA; border-radius:12px; padding:1.25rem 1.5rem; display:flex; align-items:center; gap:28px; margin-bottom:20px; flex-wrap:wrap;">
+        <div>
+          <p style="font-size:12px; margin:0 0 4px;" class="muted">Temps total</p>
+          <p id="ttr-kpi-hours" style="font-size:24px; font-weight:500; margin:0;">62:15</p>
+        </div>
+        <div style="position:relative; width:84px; height:84px; border-radius:50%; flex-shrink:0;" id="ttr-ring">
+          <div style="position:absolute; top:8px; left:8px; width:68px; height:68px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center;">
+            <span id="ttr-ring-center" style="font-size:12px; font-weight:500;">62:15</span>
+          </div>
+        </div>
+        <div id="ttr-legend" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div style="margin-left:auto;">
+          <p style="font-size:12px; margin:0 0 4px; text-align:right;" class="muted">Revenu théorique</p>
+          <p id="ttr-kpi-revenue" style="font-size:24px; font-weight:500; margin:0; text-align:right;">7 845 €</p>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:20px; border-bottom:1px solid #F1EFE8; margin-bottom:16px;">
+        <button class="tab active" data-tab="clients" onclick="ttrTab(this)">Clients</button>
+        <button class="tab" data-tab="projects" onclick="ttrTab(this)">Projets</button>
+      </div>
+
+      <div id="ttr-panel-clients"></div>
+      <div id="ttr-panel-projects" style="display:none;"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="timer-modal">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:16px;">
+      <p id="timer-modal-title" style="font-size:16px; font-weight:600; margin:0;">Démarrer un chrono</p>
+      <button class="link-btn" onclick="closeTimerModal()">Fermer</button>
+    </div>
+    <label class="field-label">Client</label>
+    <select id="qs-client" class="field-input" onchange="qsPopulateProjects()"></select>
+    <label class="field-label">Projet</label>
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <select id="qs-project" style="flex:1; min-width:0;"></select>
+      <button class="btn" type="button" style="white-space:nowrap;" onclick="openProjectModal(null, true)">+ Nouveau</button>
+    </div>
+    <div id="qs-duration-wrapper" style="display:none;">
+      <label class="field-label" style="text-align:center;">Durée à ajouter</label>
+      <input id="qs-duration" type="text" placeholder="00:00" class="field-input" style="text-align:center; font-size:24px; font-weight:600; height:52px;" />
+    </div>
+    <button id="qs-start-btn" class="btn btn-dark" style="width:100%; justify-content:center; margin-top:4px;" onclick="startTimerFromModal()">Démarrer</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="time-entry-modal">
+  <div class="modal-box" style="width:320px;">
+    <div class="row-between" style="margin-bottom:16px;">
+      <p style="font-size:16px; font-weight:600; margin:0;">Modifier le temps</p>
+      <button class="link-btn" onclick="closeTimeEntryModal()">Fermer</button>
+    </div>
+
+    <div id="tf-form-body">
+      <label class="field-label" style="text-align:center; margin-top:14px;">Durée</label>
+      <input id="tf-time" type="text" placeholder="00:00" class="field-input" style="text-align:center; font-size:30px; font-weight:600; height:60px; margin-bottom:20px;" />
+
+      <button class="btn btn-dark" style="width:100%; justify-content:center; margin-bottom:8px;" onclick="saveTimeEntry()">Enregistrer</button>
+      <button class="btn" style="width:100%; justify-content:center;" onclick="closeTimeEntryModal()">Annuler</button>
+
+      <div class="row-between" style="margin-top:18px;">
+        <div style="position:relative;">
+          <button id="tf-change-date-link" class="link-btn" style="color:#111;" onclick="ttsRevealDateField()">Changer la date</button>
+          <div id="tf-date-wrapper" style="display:none; position:absolute; bottom:26px; left:0; width:240px; background:#fff; border:1px solid #E5E3DA; border-radius:10px; padding:12px; box-shadow:0 8px 24px rgba(0,0,0,0.14); z-index:10;">
+            <div id="tf-calendar"></div>
+          </div>
+        </div>
+        <button class="link-btn" style="color:#B3261E;" onclick="showDeleteConfirm('tf')">Supprimer l'entrée</button>
+      </div>
+    </div>
+
+    <div id="tf-confirm-body" style="display:none; text-align:center; padding:12px 0;">
+      <p style="font-size:14px; font-weight:600; margin:0 0 8px;">Supprimer cette entrée de temps ?</p>
+      <p style="font-size:13px; margin:0 0 24px;" class="muted">Cette entrée sera définitivement supprimée de la feuille de temps. Cette action est irréversible.</p>
+      <button class="btn btn-dark" style="width:100%; justify-content:center; margin-bottom:8px;" onclick="ttsDeleteEntryConfirmed()">Confirmer</button>
+      <button class="btn" style="width:100%; justify-content:center;" onclick="hideDeleteConfirm('tf')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="client-modal">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:16px;">
+      <p style="font-size:16px; font-weight:600; margin:0;" id="client-modal-title">Nouveau client</p>
+      <button class="link-btn" onclick="closeClientModal()">Fermer</button>
+    </div>
+    <div id="cf-form-body">
+      <label class="field-label">Nom du client *</label>
+      <input class="field-input" id="cf-name" type="text" placeholder="Ex : Acme Corp" />
+
+      <label class="field-label">Photo / Logo</label>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+        <div id="cf-logo-preview" style="width:44px; height:44px; border-radius:50%; background:#F1EFE8; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; font-size:14px; color:#5F5E5A;"></div>
+        <input type="file" id="cf-logo-input" accept="image/*" style="display:none;" onchange="cfLogoChange(event)" />
+        <button type="button" class="btn" onclick="document.getElementById('cf-logo-input').click()">Choisir une image</button>
+        <button type="button" class="link-btn" id="cf-logo-remove" style="display:none;" onclick="cfLogoRemove()">Retirer</button>
+      </div>
+
+      <label class="field-label">Contact principal</label>
+      <input class="field-input" id="cf-contact" type="text" placeholder="Ex : Julie Martin" />
+      <label class="field-label">Email</label>
+      <input class="field-input" id="cf-email" type="text" placeholder="contact@client.com" />
+      <label class="field-label">Téléphone</label>
+      <input class="field-input" id="cf-phone" type="text" placeholder="06 00 00 00 00" />
+      <label class="field-label">Notes</label>
+      <textarea class="field-input" id="cf-notes" rows="2"></textarea>
+
+      <p style="font-size:11px; color:#B4B2A9; text-transform:uppercase; letter-spacing:0.03em; margin:4px 0 8px;">Tarification par défaut</p>
+      <div class="toggle-group" style="margin-bottom:14px; width:100%;">
+        <div class="toggle-bg" id="cf-billing-bg"></div>
+        <button type="button" class="toggle-btn active" data-billing="rate" onclick="cfBillingSwitch(this)" style="flex:1;">Tarif standard</button>
+        <button type="button" class="toggle-btn" data-billing="retainer" onclick="cfBillingSwitch(this)" style="flex:1;">Forfait mensuel</button>
+      </div>
+      <div id="cf-rate-fields" style="display:flex; gap:8px;">
+        <select id="cf-rate-unit" style="width:90px;"><option value="day">TJ</option><option value="hour">TH</option></select>
+        <input id="cf-rate-amount" type="text" placeholder="Montant €" class="field-input" style="flex:1;" />
+      </div>
+      <div id="cf-retainer-fields" style="display:none;">
+        <label class="field-label">Forfait mensuel (€)</label>
+        <input id="cf-retainer-amount" type="text" class="field-input" placeholder="Ex : 2300" />
+        <label class="field-label">Jours inclus / mois</label>
+        <input id="cf-retainer-days" type="text" class="field-input" placeholder="Ex : 4" />
+        <label class="field-label">Tarif de dépassement (€/j)</label>
+        <input id="cf-retainer-overage" type="text" class="field-input" placeholder="Ex : 625" />
+      </div>
+
+      <button class="btn btn-dark" style="width:100%; justify-content:center; margin-top:4px;" onclick="saveClient()">Enregistrer</button>
+      <button id="cf-delete-btn" class="link-btn" style="display:none; width:100%; text-align:center; margin-top:14px; color:#B3261E;" onclick="showDeleteConfirm('cf')">Supprimer le client</button>
+    </div>
+
+    <div id="cf-confirm-body" style="display:none; text-align:center; padding:12px 0;">
+      <p style="font-size:14px; font-weight:600; margin:0 0 8px;">Supprimer ce client ?</p>
+      <p style="font-size:13px; margin:0 0 24px;" class="muted">Ce client sera définitivement supprimé. Les projets qui lui sont rattachés resteront visibles, mais ne seront plus associés à aucun client. Cette action est irréversible.</p>
+      <button class="btn btn-dark" style="width:100%; justify-content:center; margin-bottom:8px;" onclick="deleteClientConfirmed()">Confirmer</button>
+      <button class="btn" style="width:100%; justify-content:center;" onclick="hideDeleteConfirm('cf')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="project-modal">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:16px;">
+      <p style="font-size:16px; font-weight:600; margin:0;" id="project-modal-title">Nouveau projet</p>
+      <button class="link-btn" onclick="closeProjectModal()">Fermer</button>
+    </div>
+    <div id="pf-form-body">
+      <label class="field-label">Nom du projet *</label>
+      <input class="field-input" id="pf-name" type="text" placeholder="Ex : Refonte site web" />
+      <label class="field-label">Client</label>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <select id="pf-client" style="flex:1;"></select>
+        <button class="btn" type="button" style="white-space:nowrap;" onclick="openClientModal(true)">+ Nouveau</button>
+      </div>
+
+      <p style="font-size:11px; color:#B4B2A9; text-transform:uppercase; letter-spacing:0.03em; margin:4px 0 8px;">Tarification du projet</p>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px;"><input type="radio" name="pf-billing" value="inherit" checked onclick="pfBillingSwitch('inherit')" /> Hérite du tarif du client</label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px;"><input type="radio" name="pf-billing" value="custom" onclick="pfBillingSwitch('custom')" /> Tarif personnalisé pour ce projet</label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px;"><input type="radio" name="pf-billing" value="budget" onclick="pfBillingSwitch('budget')" /> Budget forfaitaire (€)</label>
+      </div>
+      <div id="pf-custom-fields" style="display:none; gap:8px;">
+        <select id="pf-custom-unit" style="width:90px;"><option value="day">TJ</option><option value="hour">TH</option></select>
+        <input id="pf-custom-amount" type="text" placeholder="Montant €" class="field-input" style="flex:1;" />
+      </div>
+      <div id="pf-budget-fields" style="display:none;">
+        <input id="pf-budget-amount" type="text" placeholder="Budget maximum €" class="field-input" />
+      </div>
+
+      <button class="btn btn-dark" style="width:100%; justify-content:center; margin-top:4px;" onclick="saveProject()">Enregistrer</button>
+      <div id="pf-manage-row" class="row-between" style="display:none; margin-top:14px;">
+        <button id="pf-archive-btn" class="link-btn" onclick="toggleArchiveProject()">Archiver le projet</button>
+        <button id="pf-delete-btn" class="link-btn" style="color:#B3261E;" onclick="showDeleteConfirm('pf')">Supprimer le projet</button>
+      </div>
+    </div>
+
+    <div id="pf-confirm-body" style="display:none; text-align:center; padding:12px 0;">
+      <p style="font-size:14px; font-weight:600; margin:0 0 8px;">Supprimer ce projet ?</p>
+      <p style="font-size:13px; margin:0 0 24px;" class="muted">Ce projet et tout son historique de temps seront définitivement supprimés. Cette action est irréversible.</p>
+      <button class="btn btn-dark" style="width:100%; justify-content:center; margin-bottom:8px;" onclick="deleteProjectConfirmed()">Confirmer</button>
+      <button class="btn" style="width:100%; justify-content:center;" onclick="hideDeleteConfirm('pf')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div id="report-template" style="position:fixed; left:-9999px; top:0; width:720px; background:#fff; padding:48px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color:#111;"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+function ttNav(el){
+  document.querySelectorAll(".nav-item").forEach(function(b){ b.classList.remove("active"); });
+  el.classList.add("active");
+  var target = el.getAttribute("data-view");
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.getAttribute("data-view")===target); });
+  if(target==="timesheet"){
+    tts.dayOffset = 0;
+    tts.weekOffset = 0;
+    ttsRenderPeriod();
+    ttsRenderEntries();
+  } else if(target==="reports"){
+    ttrOffset = { week:0, month:0, quarter:0, year:0 };
+    document.getElementById("ttr-period-label").textContent = ttrCurrentLabel();
+    ttrRenderAll();
+  }
+}
+function ttNavTo(view){
+  var el = document.querySelector('.nav-item[data-view="'+view+'"]');
+  if(el) ttNav(el);
+}
+
+function qsPopulateClients(){
+  var sel = document.getElementById("qs-client");
+  var current = sel.value;
+  if(clientsData.length===0){
+    sel.innerHTML = '<option value="">Aucun client — créez-en un</option>';
+  } else {
+    sel.innerHTML = clientsData.map(function(c){ return '<option value="'+c.id+'">'+c.name+'</option>'; }).join("");
+    if(current) sel.value = current;
+  }
+  qsPopulateProjects();
+}
+function qsPopulateProjects(){
+  var clientId = document.getElementById("qs-client").value;
+  var sel = document.getElementById("qs-project");
+  var list = projectsData.filter(function(p){ return p.clientId===clientId && !p.archived; });
+  sel.innerHTML = list.length
+    ? list.map(function(p){ return '<option value="'+p.id+'">'+p.name+'</option>'; }).join("")
+    : '<option value="">Aucun projet actif</option>';
+}
+var qsTargetDate = null;
+function openTimerModal(targetDate){
+  qsTargetDate = targetDate || null;
+  qsPopulateClients();
+  var isLive = !qsTargetDate || ttsIsSameDate(qsTargetDate, new Date());
+  document.getElementById("timer-modal-title").textContent = isLive ? "Démarrer un chrono" : "Ajouter une entrée";
+  document.getElementById("qs-duration-wrapper").style.display = isLive ? "none" : "block";
+  document.getElementById("qs-duration").value = "";
+  document.getElementById("qs-start-btn").textContent = isLive ? "Démarrer" : "Ajouter";
+  document.getElementById("timer-modal").classList.add("open");
+}
+function closeTimerModal(){
+  document.getElementById("timer-modal").classList.remove("open");
+  qsTargetDate = null;
+}
+function startTimerFromModal(){
+  var projectId = document.getElementById("qs-project").value;
+  if(!projectId) return;
+  var project = projectsData.filter(function(p){ return p.id===projectId; })[0];
+  if(!project) return;
+
+  var isLive = !qsTargetDate || ttsIsSameDate(qsTargetDate, new Date());
+
+  if(!isLive){
+    // Ajout manuel sur une date précise, sans chrono live
+    var raw = document.getElementById("qs-duration").value.trim();
+    var match = raw.match(/^(\d{1,2}):?(\d{0,2})$/);
+    var h=0, m=0;
+    if(match){ h=Math.max(0,Number(match[1])||0); m=Math.min(59,Math.max(0,Number(match[2])||0)); }
+    var totalSeconds = h*3600 + m*60;
+    var dateISO = ttsDateToISO(qsTargetDate);
+    var existingManual = timeEntries.filter(function(e){ return e.projectId===projectId && e.dateISO===dateISO; })[0];
+    if(!existingManual){
+      existingManual = {id:"te-"+Date.now(), projectId:projectId, dateISO:dateISO, seconds:0, comment:""};
+      timeEntries.push(existingManual);
+    }
+    existingManual.seconds += totalSeconds;
+    var navDate = qsTargetDate;
+    closeTimerModal();
+    ttsNavigateToDate(navDate);
+    return;
+  }
+
+  if(ttsRunningId){
+    var prev = timeEntries.filter(function(e){ return e.id===ttsRunningId; })[0];
+    if(prev) prev.seconds = ttsCurrentSeconds(prev);
+  }
+
+  var todayISO = ttsDateToISO(new Date());
+  var existing = timeEntries.filter(function(e){ return e.projectId===projectId && e.dateISO===todayISO; })[0];
+  if(!existing){
+    existing = {id:"te-"+Date.now(), projectId:projectId, dateISO:todayISO, seconds:0, comment:""};
+    timeEntries.push(existing);
+  }
+  ttsRunningId = existing.id;
+  ttsRunningSince = Date.now();
+
+  closeTimerModal();
+  ttNavTo("timesheet");
+
+  tts.mode = "day";
+  tts.dayOffset = 0;
+  tts.weekOffset = 0;
+  document.querySelectorAll(".toggle-btn").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-mode")==="day"); });
+  var dayBtn = document.querySelector('.toggle-btn[data-mode="day"]');
+  var bg = document.getElementById("tts-toggle-bg");
+  if(dayBtn && bg){ bg.style.left = dayBtn.offsetLeft+"px"; bg.style.width = dayBtn.offsetWidth+"px"; }
+
+  ttsRenderPeriod();
+  ttsRenderEntries();
+}
+
+var tts = { mode:"day", dayOffset:0, weekOffset:0 };
+var ttsWeekdays = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+var ttsMonths = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+function ttsFormatDay(offset){
+  if(offset===0) return "Aujourd'hui";
+  var d = new Date();
+  d.setDate(d.getDate() + offset);
+  var wd = ttsWeekdays[d.getDay()];
+  return wd.charAt(0).toUpperCase()+wd.slice(1)+" "+d.getDate()+" "+ttsMonths[d.getMonth()];
+}
+function ttsFormatWeek(offset){
+  if(offset===0) return "Cette semaine";
+  var d = new Date();
+  d.setDate(d.getDate() + offset*7);
+  var day = d.getDay();
+  var diffToMonday = (day===0 ? -6 : 1-day);
+  var monday = new Date(d); monday.setDate(d.getDate()+diffToMonday);
+  var sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+  return monday.getDate()+" "+ttsMonths[monday.getMonth()]+" – "+sunday.getDate()+" "+ttsMonths[sunday.getMonth()];
+}
+function ttsRenderPeriod(){
+  var label = tts.mode==="day" ? ttsFormatDay(tts.dayOffset) : ttsFormatWeek(tts.weekOffset);
+  document.getElementById("tts-period-label").textContent = label;
+  var offset = tts.mode==="day" ? tts.dayOffset : tts.weekOffset;
+  var todayBtn = document.getElementById("tts-today-btn");
+  todayBtn.textContent = tts.mode==="day" ? "Retour à aujourd'hui" : "Retour à cette semaine";
+  todayBtn.style.display = offset===0 ? "none" : "inline-flex";
+}
+function ttsPeriodNav(dir){
+  if(tts.mode==="day"){ tts.dayOffset += dir; } else { tts.weekOffset += dir; }
+  ttsRenderPeriod();
+  ttsRenderEntries();
+}
+function ttsGoToday(){
+  tts.dayOffset = 0; tts.weekOffset = 0;
+  ttsRenderPeriod();
+  ttsRenderEntries();
+}
+function ttsToggleMode(el){
+  document.querySelectorAll(".toggle-btn").forEach(function(b){ b.classList.remove("active"); });
+  el.classList.add("active");
+  tts.mode = el.getAttribute("data-mode");
+  tts.dayOffset = 0; tts.weekOffset = 0;
+  var bg = document.getElementById("tts-toggle-bg");
+  bg.style.left = el.offsetLeft+"px";
+  bg.style.width = el.offsetWidth+"px";
+  ttsRenderPeriod();
+  ttsRenderEntries();
+}
+function ttsAddEntry(){
+  if(tts.mode==="day" && tts.dayOffset!==0){
+    var d = new Date();
+    d.setDate(d.getDate() + tts.dayOffset);
+    openTimerModal(d);
+  } else {
+    openTimerModal();
+  }
+}
+function ttsHexToRgba(hex, a){
+  var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return "rgba("+r+","+g+","+b+","+a+")";
+}
+function ttsIsSameDate(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function ttsDateToISO(d){ var mm=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+"-"+(mm<10?"0":"")+mm+"-"+(dd<10?"0":"")+dd; }
+function ttMonthDay(day, monthOffset){
+  var d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + (monthOffset||0));
+  d.setDate(day);
+  return d;
+}
+// ---- Source unique de vérité pour toutes les entrées de temps ----
+// Chaque entrée référence un vrai projet (projectId) et une vraie date (dateISO).
+// Feuille de temps, Rapports et le détail projet lisent tous ce même tableau.
+// Tableau vide au départ : interface neutre, à peupler via Clients/Projets/Timer.
+var timeEntries = [];
+var ttsRunningId = null;
+var ttsRunningSince = Date.now();
+function ttsCurrentSeconds(e){
+  if(e.id===ttsRunningId){ return e.seconds + Math.floor((Date.now()-ttsRunningSince)/1000); }
+  return e.seconds;
+}
+function ttsEntriesForDate(date){
+  var iso = ttsDateToISO(date);
+  return timeEntries.filter(function(e){ return e.dateISO===iso; }).map(function(e){
+    var p = projectsData.filter(function(x){ return x.id===e.projectId; })[0];
+    var c = p ? clientById(p.clientId) : null;
+    return { id:e.id, projectId:e.projectId, name:p?p.name:"—", client:c?c.name:"—", color:p?p.color:"#B4B2A9", seconds:ttsCurrentSeconds(e), dateISO:iso };
+  });
+}
+function ttsRowHTML(e){
+  var isToday = e.dateISO === ttsDateToISO(new Date());
+  var isRunning = isToday && e.id===ttsRunningId;
+  var timeLabel = ttrFormatHours(e.seconds/3600);
+  var rowStyle = "display:grid; grid-template-columns:1fr 150px 70px 130px; column-gap:16px; padding:10px 12px; margin:0 -12px; border-radius:8px; align-items:center;"
+    + (isRunning ? "background:"+ttsHexToRgba(e.color,0.1)+";" : "border-bottom:1px solid #F1EFE8;");
+  var icon = isRunning
+    ? '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="'+e.color+'" stroke-width="1.3"/><line x1="8" y1="8" x2="8" y2="5" stroke="'+e.color+'" stroke-width="1.3" stroke-linecap="round"/><line class="tts-hand" x1="8" y1="8" x2="8" y2="4" stroke="'+e.color+'" stroke-width="1.3" stroke-linecap="round"/></svg>'
+    : "";
+  var nameCell = '<div style="display:flex; align-items:center; gap:8px;"><span style="width:16px; height:16px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">'+icon+'</span><span style="font-size:14px;">'+e.name+'</span></div>';
+  var actionsCell;
+  var editCall = "ttsOpenEditModal('"+e.id+"')";
+  var playIcon = '<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5L13 8L4 13.5V2.5Z"/></svg>';
+  if(!isToday){
+    actionsCell = '<div style="display:flex; align-items:center; justify-content:flex-end; gap:6px;"><button class="btn btn-sm" style="width:28px; padding:0; justify-content:center;" title="Reprendre" aria-label="Reprendre le chrono sur '+e.name+'" onclick="ttsResumeFromHistory(\''+e.projectId+'\')">'+playIcon+'</button><button class="btn btn-sm" onclick="'+editCall+'">Modifier</button></div>';
+  } else if(isRunning){
+    actionsCell = '<div style="display:flex; align-items:center; justify-content:flex-end; gap:6px;"><button class="btn btn-sm" style="width:28px; padding:0; justify-content:center; background:#111; color:#fff; border:none;" title="Arrêter" aria-label="Arrêter le chrono sur '+e.name+'" onclick="ttsStop()"><svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg></button><button class="btn btn-sm" onclick="'+editCall+'">Modifier</button></div>';
+  } else {
+    actionsCell = '<div style="display:flex; align-items:center; justify-content:flex-end; gap:6px;"><button class="btn btn-sm" style="width:28px; padding:0; justify-content:center;" title="Reprendre" aria-label="Reprendre le chrono sur '+e.name+'" onclick="ttsResume(\''+e.id+'\')">'+playIcon+'</button><button class="btn btn-sm" onclick="'+editCall+'">Modifier</button></div>';
+  }
+  return '<div style="'+rowStyle+'">'+nameCell+'<span style="font-size:13px;" class="muted">'+e.client+'</span><span style="font-size:13px; text-align:right;">'+timeLabel+'</span>'+actionsCell+'</div>';
+}
+function ttsResumeFromHistory(projectId){
+  if(ttsRunningId){
+    var prev = timeEntries.filter(function(x){ return x.id===ttsRunningId; })[0];
+    if(prev) prev.seconds = ttsCurrentSeconds(prev);
+  }
+  var todayISO = ttsDateToISO(new Date());
+  var existing = timeEntries.filter(function(x){ return x.projectId===projectId && x.dateISO===todayISO; })[0];
+  if(!existing){
+    existing = {id:"te-"+Date.now(), projectId:projectId, dateISO:todayISO, seconds:0, comment:""};
+    timeEntries.push(existing);
+  }
+  ttsRunningId = existing.id;
+  ttsRunningSince = Date.now();
+  ttsNavigateToDate(new Date());
+}
+function ttsTotalBlockHTML(totalSeconds){
+  return '<div style="display:grid; grid-template-columns:1fr 150px 70px 130px; column-gap:16px; padding:14px 0; margin-top:6px; background:#F1EFE8; border-radius:8px; align-items:center;"><div style="display:flex; align-items:center; gap:8px;"><span style="width:16px; flex-shrink:0;"></span><span style="font-size:14px; font-weight:600;">Total</span></div><span></span><span style="font-size:14px; font-weight:600; text-align:right;">'+ttrFormatHours(totalSeconds/3600)+'</span><span></span></div>';
+}
+var ttsDayHeaderHTML = '<div style="display:grid; grid-template-columns:1fr 150px 70px 130px; column-gap:16px; padding:0 0 8px; font-size:11px; color:#B4B2A9; text-transform:uppercase; letter-spacing:0.03em;"><span>Projet</span><span>Client</span><span style="text-align:right;">Temps</span><span style="text-align:right;">Actions</span></div>';
+function ttsRenderDayView(){
+  var date = new Date();
+  date.setDate(date.getDate() + tts.dayOffset);
+  var entries = ttsEntriesForDate(date);
+  if(entries.length){
+    document.getElementById("tts-table-header").innerHTML = ttsDayHeaderHTML;
+    document.getElementById("tts-rows").innerHTML = entries.map(ttsRowHTML).join("");
+    var total = entries.reduce(function(s,e){ return s+e.seconds; }, 0);
+    document.getElementById("tts-total-row").innerHTML = ttsTotalBlockHTML(total);
+  } else {
+    document.getElementById("tts-table-header").innerHTML = "";
+    document.getElementById("tts-rows").innerHTML = '<p style="font-size:13px; padding:32px 0; text-align:center;" class="muted">Aucune entrée ce jour-là.</p>';
+    document.getElementById("tts-total-row").innerHTML = "";
+  }
+}
+var ttsGridCols = "1fr repeat(7, 44px) 32px 56px";
+function ttsGridCell(seconds, isToday, isRunningCell){
+  var content = seconds>0 ? ttrFormatHours(seconds/3600) : "";
+  var bg = isToday ? "#F5F3FF" : "#fff";
+  var border = isRunningCell ? "1.5px solid #111" : "1px solid #E5E3DA";
+  return '<div style="height:30px; border-radius:6px; display:flex; align-items:center; justify-content:flex-start; padding-left:8px; font-size:11px; border:'+border+'; background:'+bg+';">'+content+'</div>';
+}
+function ttsRenderWeekGrid(){
+  var today = new Date();
+  var day = today.getDay();
+  var diffToMonday = (day===0 ? -6 : 1-day);
+  var monday = new Date(today);
+  monday.setDate(today.getDate() + diffToMonday + tts.weekOffset*7);
+  var dayShort = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+  var days = [];
+  for(var i=0;i<7;i++){ var d=new Date(monday); d.setDate(monday.getDate()+i); days.push(d); }
+  var todayIndex = -1;
+  days.forEach(function(d,i){ if(ttsIsSameDate(d, today)) todayIndex = i; });
+
+  // Pivot : regrouper les entrées de chaque jour par projet (clé = projectId, plus robuste que le nom)
+  var projectMap = {};
+  var order = [];
+  days.forEach(function(d, dayIndex){
+    ttsEntriesForDate(d).forEach(function(e){
+      var key = e.projectId;
+      if(!projectMap[key]){ projectMap[key] = {name:e.name, client:e.client, color:e.color, values:[0,0,0,0,0,0,0], liveDayIndex:null}; order.push(key); }
+      projectMap[key].values[dayIndex] += e.seconds;
+      if(e.id===ttsRunningId) projectMap[key].liveDayIndex = dayIndex;
+    });
+  });
+  var projects = order.map(function(k){ return projectMap[k]; });
+
+  var headerCols = days.map(function(d,i){
+    var isToday = i===todayIndex;
+    return '<div style="text-align:left; padding-left:8px;">'
+      + '<div style="font-size:11px; font-weight:'+(isToday?"600":"400")+'; color:'+(isToday?"#3C3489":"#5F5E5A")+';">'+dayShort[i]+'</div>'
+      + '<div style="font-size:11px; color:'+(isToday?"#3C3489":"#B4B2A9")+';">'+d.getDate()+' '+ttsMonths[d.getMonth()].slice(0,3)+'</div>'
+      + '</div>';
+  }).join("");
+  document.getElementById("tts-table-header").innerHTML =
+    '<div style="display:grid; grid-template-columns:'+ttsGridCols+'; column-gap:8px; align-items:end; padding:0 0 10px;">'
+    + '<span></span>' + headerCols + '<span></span><span style="font-size:11px; color:#B4B2A9; text-align:center;">Total</span>'
+    + '</div>';
+
+  var rowsHtml = projects.length ? projects.map(function(p){
+    var weekTotal = p.values.reduce(function(s,v){ return s+v; }, 0);
+    var cells = p.values.map(function(v, i){ return ttsGridCell(v, i===todayIndex, p.liveDayIndex===i); }).join("");
+    var actionsCell = (p.liveDayIndex !== undefined && p.liveDayIndex !== null)
+      ? '<button class="btn btn-sm" style="width:28px; padding:0; justify-content:center; background:#111; color:#fff; border:none;" title="Arrêter" aria-label="Arrêter le chrono sur '+p.name+'" onclick="ttsStop()"><svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg></button>'
+      : "<span></span>";
+    return '<div style="display:grid; grid-template-columns:'+ttsGridCols+'; column-gap:8px; padding:8px 0; align-items:center;">'
+      + '<div><p style="font-size:13px; margin:0;">'+p.name+'</p><p style="font-size:11px; margin:2px 0 0;" class="muted">'+p.client+'</p></div>'
+      + cells
+      + actionsCell
+      + '<span style="font-size:12px; font-weight:500; text-align:center;">'+ttrFormatHours(weekTotal/3600)+'</span>'
+      + '</div>';
+  }).join('<div style="border-bottom:1px solid #F1EFE8;"></div>') : '<p style="font-size:13px; padding:16px 0;" class="muted">Aucune entrée cette semaine.</p>';
+  document.getElementById("tts-rows").innerHTML = rowsHtml;
+
+  var dayTotals = [0,0,0,0,0,0,0];
+  projects.forEach(function(p){ p.values.forEach(function(v,i){ dayTotals[i]+=v; }); });
+  var weekGrandTotal = dayTotals.reduce(function(s,v){ return s+v; }, 0);
+  var totalCells = dayTotals.map(function(v){ return '<span style="font-size:11px; font-weight:600; text-align:left; padding-left:8px;">'+(v>0?ttrFormatHours(v/3600):"")+'</span>'; }).join("");
+  document.getElementById("tts-total-row").innerHTML =
+    '<div style="display:grid; grid-template-columns:'+ttsGridCols+'; column-gap:8px; padding:12px 0; margin-top:4px; background:#F1EFE8; border-radius:8px; align-items:center;">'
+    + '<span style="font-size:13px; font-weight:600; padding-left:12px;">Total</span>'
+    + totalCells
+    + '<span></span><span style="font-size:12px; font-weight:700; text-align:center;">'+ttrFormatHours(weekGrandTotal/3600)+'</span>'
+    + '</div>';
+}
+function ttsRenderEntries(){
+  persistState();
+  if(tts.mode==="week"){ ttsRenderWeekGrid(); } else { ttsRenderDayView(); }
+}
+function ttsResume(id){
+  if(ttsRunningId){
+    var prev = timeEntries.filter(function(e){ return e.id===ttsRunningId; })[0];
+    if(prev) prev.seconds = ttsCurrentSeconds(prev);
+  }
+  ttsRunningId = id;
+  ttsRunningSince = Date.now();
+  ttsRenderEntries();
+}
+function ttsStop(){
+  if(ttsRunningId){
+    var e = timeEntries.filter(function(x){ return x.id===ttsRunningId; })[0];
+    if(e) e.seconds = ttsCurrentSeconds(e);
+  }
+  ttsRunningId = null;
+  ttsRenderEntries();
+}
+var ttsEditMeta = null;
+var tfSelectedDate = null;
+var tfCalendarMonth = null;
+function ttsOpenEditModal(id){
+  var entry = timeEntries.filter(function(x){ return x.id===id; })[0];
+  if(!entry) return;
+  ttsEditMeta = {id:id};
+  document.getElementById("tf-time").value = ttrFormatHours(ttsCurrentSeconds(entry)/3600);
+  document.getElementById("tf-date-wrapper").style.display = "none";
+  document.getElementById("tf-change-date-link").textContent = "Changer la date";
+  tfSelectedDate = null;
+  document.getElementById("tf-confirm-body").style.display = "none";
+  document.getElementById("tf-form-body").style.display = "block";
+  document.getElementById("time-entry-modal").classList.add("open");
+}
+function tfFormatDateLabel(d){
+  return d.getDate()+" "+ttsMonths[d.getMonth()]+" "+d.getFullYear();
+}
+function ttsRevealDateField(){
+  var wrapper = document.getElementById("tf-date-wrapper");
+  var isOpen = wrapper.style.display === "block";
+  if(isOpen){ wrapper.style.display = "none"; return; }
+  var entry = timeEntries.filter(function(x){ return x.id===ttsEditMeta.id; })[0];
+  var base = tfSelectedDate || new Date(entry.dateISO+"T12:00:00");
+  tfCalendarMonth = new Date(base.getFullYear(), base.getMonth(), 1);
+  wrapper.style.display = "block";
+  tfRenderCalendar();
+}
+function tfCalendarNav(dir){
+  tfCalendarMonth.setMonth(tfCalendarMonth.getMonth()+dir);
+  tfRenderCalendar();
+}
+function tfSelectDay(y, mo, d){
+  tfSelectedDate = new Date(y, mo, d, 12, 0, 0);
+  document.getElementById("tf-date-wrapper").style.display = "none";
+  document.getElementById("tf-change-date-link").textContent = tfFormatDateLabel(tfSelectedDate);
+}
+function tfRenderCalendar(){
+  var monthNames = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  var y = tfCalendarMonth.getFullYear(), mo = tfCalendarMonth.getMonth();
+  var startOffset = (new Date(y, mo, 1).getDay()+6)%7;
+  var daysInMonth = new Date(y, mo+1, 0).getDate();
+  var today = new Date();
+  var html = '<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">'
+    + '<button type="button" class="btn" style="width:26px; height:26px; padding:0; justify-content:center;" onclick="tfCalendarNav(-1)">‹</button>'
+    + '<span style="font-size:13px; font-weight:500;">'+monthNames[mo]+' '+y+'</span>'
+    + '<button type="button" class="btn" style="width:26px; height:26px; padding:0; justify-content:center;" onclick="tfCalendarNav(1)">›</button>'
+    + '</div>'
+    + '<div style="display:grid; grid-template-columns:repeat(7,1fr); gap:2px; margin-bottom:4px;">'
+    + ["L","M","M","J","V","S","D"].map(function(d){ return '<span style="font-size:10px; color:#B4B2A9; text-align:center;">'+d+'</span>'; }).join("")
+    + '</div><div style="display:grid; grid-template-columns:repeat(7,1fr); gap:2px;">';
+  for(var i=0;i<startOffset;i++){ html += "<span></span>"; }
+  for(var d=1; d<=daysInMonth; d++){
+    var thisDate = new Date(y, mo, d);
+    var isToday = ttsIsSameDate(thisDate, today);
+    var isSelected = tfSelectedDate && ttsIsSameDate(thisDate, tfSelectedDate);
+    var bg = isSelected ? "#111" : (isToday ? "#EEEDFE" : "transparent");
+    var color = isSelected ? "#fff" : (isToday ? "#3C3489" : "#111");
+    html += '<button type="button" onclick="tfSelectDay('+y+','+mo+','+d+')" style="height:26px; border:none; border-radius:6px; background:'+bg+'; color:'+color+'; font-size:12px; cursor:pointer; font-family:inherit;">'+d+'</button>';
+  }
+  html += "</div>";
+  document.getElementById("tf-calendar").innerHTML = html;
+}
+function closeTimeEntryModal(){
+  document.getElementById("time-entry-modal").classList.remove("open");
+}
+function ttsNavigateToDate(date){
+  var todayMid = new Date(); todayMid.setHours(0,0,0,0);
+  var targetMid = new Date(date); targetMid.setHours(0,0,0,0);
+  tts.mode = "day";
+  tts.dayOffset = Math.round((targetMid-todayMid)/86400000);
+  tts.weekOffset = 0;
+  document.querySelectorAll(".toggle-btn").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-mode")==="day"); });
+  var dayBtn = document.querySelector('.toggle-btn[data-mode="day"]');
+  var bg = document.getElementById("tts-toggle-bg");
+  if(dayBtn && bg){ bg.style.left = dayBtn.offsetLeft+"px"; bg.style.width = dayBtn.offsetWidth+"px"; }
+  ttsRenderPeriod();
+  ttsRenderEntries();
+}
+function saveTimeEntry(){
+  var raw = document.getElementById("tf-time").value.trim();
+  var match = raw.match(/^(\d{1,2}):?(\d{0,2})$/);
+  var h = 0, m = 0;
+  if(match){
+    h = Math.max(0, Number(match[1])||0);
+    m = Math.min(59, Math.max(0, Number(match[2])||0));
+  }
+  var totalSeconds = h*3600 + m*60;
+  var entry = timeEntries.filter(function(x){ return x.id===ttsEditMeta.id; })[0];
+  if(!entry){ closeTimeEntryModal(); return; }
+  entry.seconds = totalSeconds;
+  if(entry.id===ttsRunningId) ttsRunningSince = Date.now();
+
+  var dateChanged = tfSelectedDate && ttsDateToISO(tfSelectedDate) !== entry.dateISO;
+  if(!dateChanged){
+    closeTimeEntryModal();
+    ttsRenderEntries();
+  } else {
+    if(entry.id===ttsRunningId) ttsRunningId = null;
+    entry.dateISO = ttsDateToISO(tfSelectedDate);
+    closeTimeEntryModal();
+    ttsNavigateToDate(tfSelectedDate);
+  }
+}
+function showDeleteConfirm(prefix){
+  document.getElementById(prefix+"-form-body").style.display = "none";
+  document.getElementById(prefix+"-confirm-body").style.display = "block";
+}
+function hideDeleteConfirm(prefix){
+  document.getElementById(prefix+"-confirm-body").style.display = "none";
+  document.getElementById(prefix+"-form-body").style.display = "block";
+}
+function ttsDeleteEntryConfirmed(){
+  var idx = timeEntries.findIndex(function(x){ return x.id===ttsEditMeta.id; });
+  if(idx!==-1){
+    if(timeEntries[idx].id===ttsRunningId) ttsRunningId = null;
+    timeEntries.splice(idx,1);
+  }
+  closeTimeEntryModal();
+  ttsRenderEntries();
+}
+
+// ---- Données Clients ----
+var clientColors = ["#EEEDFE","#E1F5EE","#FAECE7"];
+var clientTextColors = ["#3C3489","#085041","#712B13"];
+var clientsData = [];
+function clientById(id){ return clientsData.filter(function(c){ return c.id===id; })[0]; }
+function clientInitials(name){ return name.split(" ").map(function(w){ return w[0]; }).join("").slice(0,2).toUpperCase(); }
+function clientBillingLabel(billing){
+  if(billing.type==="retainer") return {badge:true, text:"Forfait "+billing.monthlyAmount+" €/mois"};
+  return {badge:false, text:billing.amount+" €/"+(billing.unit==="day"?"j":"h")};
+}
+
+// ---- Données Projets ----
+var projectsData = [];
+function projectRateInfo(p){
+  if(p.billingMode==="budget") return {badge:true, text:"Budget "+p.budgetAmount+" €"};
+  if(p.billingMode==="custom") return {badge:false, text:p.customAmount+" €/"+(p.customUnit==="day"?"j":"h")};
+  var c = clientById(p.clientId);
+  if(!c) return {badge:false, text:"—"};
+  return clientBillingLabel(c.billing);
+}
+var ttpCurrentStatus = "active";
+
+function ttpPopulateClientFilter(){
+  var sel = document.getElementById("ttp-client");
+  var current = sel.value || "all";
+  sel.innerHTML = '<option value="all">Tous les clients</option>' + clientsData.map(function(c){ return '<option value="'+c.id+'">'+c.name+'</option>'; }).join("");
+  sel.value = current;
+}
+
+// ---- Calculs dynamiques à partir de timeEntries (source unique) ----
+function ttAllTimeRange(){ return { start:new Date(2000,0,1), end:new Date(2100,0,1) }; }
+function ttCurrentMonthRange(){
+  var now = new Date();
+  return { start:new Date(now.getFullYear(), now.getMonth(), 1), end:new Date(now.getFullYear(), now.getMonth()+1, 0, 23,59,59,999) };
+}
+function ttEntriesInRange(range, projectId){
+  return timeEntries.filter(function(e){
+    if(projectId && e.projectId!==projectId) return false;
+    var d = new Date(e.dateISO+"T12:00:00");
+    return d>=range.start && d<=range.end;
+  });
+}
+function ttHoursForProjectInRange(projectId, range){
+  return ttEntriesInRange(range, projectId).reduce(function(s,e){ return s+ttsCurrentSeconds(e)/3600; }, 0);
+}
+var TT_HOURS_PER_DAY = 7;
+function ttRetainerSplitForRange(projectId, range, billing){
+  var entries = ttEntriesInRange(range, projectId);
+  var byMonth = {};
+  entries.forEach(function(e){ var key=e.dateISO.slice(0,7); (byMonth[key]=byMonth[key]||[]).push(e); });
+  var forfaitHours=0, overageHours=0, forfaitAmount=0, overageAmount=0, usedDaysTotal=0, overDaysTotal=0;
+  Object.keys(byMonth).forEach(function(mk){
+    var monthEntries = byMonth[mk];
+    var totalSecondsMonth = monthEntries.reduce(function(s,e){ return s+ttsCurrentSeconds(e); }, 0);
+    var totalHoursMonth = totalSecondsMonth/3600;
+    var usedDaysEq = totalHoursMonth / TT_HOURS_PER_DAY;
+    var overDaysEq = Math.max(0, usedDaysEq - billing.includedDays);
+    var includedDaysEq = usedDaysEq - overDaysEq;
+    forfaitHours += includedDaysEq * TT_HOURS_PER_DAY;
+    overageHours += overDaysEq * TT_HOURS_PER_DAY;
+    forfaitAmount += billing.monthlyAmount;
+    overageAmount += overDaysEq * billing.overageRate;
+    usedDaysTotal += usedDaysEq;
+    overDaysTotal += overDaysEq;
+  });
+  return { forfaitHours:forfaitHours, overageHours:overageHours, forfaitAmount:forfaitAmount, overageAmount:overageAmount, distinctDays:usedDaysTotal, overDays:overDaysTotal };
+}
+function ttProjectRevenueForRange(projectId, range){
+  var p = projectsData.filter(function(x){ return x.id===projectId; })[0];
+  if(!p) return 0;
+  if(p.billingMode==="budget"){
+    return ttEntriesInRange(range, projectId).reduce(function(s,e){ return s+(e.amount||0); }, 0);
+  }
+  var c = clientById(p.clientId);
+  var isRetainer = p.billingMode==="inherit" && c && c.billing.type==="retainer";
+  if(isRetainer){
+    var split = ttRetainerSplitForRange(projectId, range, c.billing);
+    return split.forfaitAmount + split.overageAmount;
+  }
+  var rate = p.billingMode==="custom" ? {unit:p.customUnit, amount:p.customAmount} : (c?c.billing:null);
+  var hourly = rate ? (rate.unit==="day" ? rate.amount/8 : rate.amount) : 0;
+  return ttHoursForProjectInRange(projectId, range)*hourly;
+}
+
+function projectMetricSection(p, hideTopBorder){
+  var c = clientById(p.clientId);
+  var isRetainer = p.billingMode==="inherit" && c && c.billing.type==="retainer";
+  var topBorder = hideTopBorder ? "" : "border-top:1px solid #F1EFE8; padding-top:8px;";
+  var barBaseColor = "#A78BFA";
+  if(isRetainer){
+    var range = ttCurrentMonthRange();
+    var split = ttRetainerSplitForRange(p.id, range, c.billing);
+    var monthHours = split.forfaitHours + split.overageHours;
+    var includedDays = c.billing.includedDays;
+    var usedDays = split.distinctDays;
+    var overDays = split.overDays;
+    var total = Math.max(usedDays, includedDays, 1);
+    var includedWidth = Math.min(usedDays, includedDays)/total*100;
+    var overWidth = overDays/total*100;
+    var monthlyRevenue = split.forfaitAmount + split.overageAmount;
+    return '<div>'
+      + '<div style="display:flex; justify-content:space-between; align-items:flex-end; '+topBorder+'">'
+      + '<div><p style="font-size:11px; margin:0;" class="muted">Temps ce mois-ci</p><p style="font-size:14px; font-weight:500; margin:2px 0 0;">'+ttrFormatHours(monthHours)+(overDays>0 ? ' <span style="color:#B3261E;">+'+ttrFormatHours(split.overageHours)+'</span>' : '')+'</p></div>'
+      + '<div style="text-align:right;"><p style="font-size:11px; margin:0;" class="muted">Revenu ce mois-ci</p><p style="font-size:14px; font-weight:500; margin:2px 0 0;">'+Math.round(monthlyRevenue).toLocaleString("fr-FR")+' €</p></div>'
+      + '</div>'
+      + '<div style="position:relative; height:4px; border-radius:2px; overflow:hidden; margin-top:12px; display:flex;">'
+      + '<div style="height:100%; width:'+includedWidth+'%; background:'+barBaseColor+';"></div>'
+      + '<div style="height:100%; width:'+overWidth+'%; background:#F0997B;"></div>'
+      + (overDays>0 ? '<div style="position:absolute; top:0; left:'+includedWidth+'%; width:2px; height:100%; background:#111;"></div>' : '')
+      + '</div>'
+      + '</div>';
+  }
+  if(p.billingMode==="budget"){
+    var range = ttAllTimeRange();
+    var hours = ttHoursForProjectInRange(p.id, range);
+    var consumed = ttProjectRevenueForRange(p.id, range);
+    var isOver = consumed > p.budgetAmount;
+    var overAmount = Math.max(0, consumed - p.budgetAmount);
+    var totalB = Math.max(consumed, p.budgetAmount, 1);
+    var includedWidth = Math.min(consumed, p.budgetAmount)/totalB*100;
+    var overWidth = overAmount/totalB*100;
+    return '<div>'
+      + '<div style="display:flex; justify-content:space-between; align-items:flex-end; '+topBorder+'">'
+      + '<div><p style="font-size:11px; margin:0;" class="muted">Temps total</p><p style="font-size:14px; font-weight:500; margin:2px 0 0;">'+ttrFormatHours(hours)+'</p></div>'
+      + '<div style="text-align:right;"><p style="font-size:11px; margin:0;" class="muted">Budget réalisé</p><p style="font-size:14px; font-weight:500; margin:2px 0 0;">'+(isOver ? Math.round(p.budgetAmount).toLocaleString("fr-FR")+' € <span style="color:#B3261E;">+'+Math.round(overAmount).toLocaleString("fr-FR")+' €</span> / '+Math.round(p.budgetAmount).toLocaleString("fr-FR")+' €' : Math.round(consumed).toLocaleString("fr-FR")+' € / '+Math.round(p.budgetAmount).toLocaleString("fr-FR")+' €')+'</p></div>'
+      + '</div>'
+      + '<div style="position:relative; height:4px; border-radius:2px; overflow:hidden; margin-top:12px; display:flex;">'
+      + '<div style="height:100%; width:'+includedWidth+'%; background:'+barBaseColor+';"></div>'
+      + '<div style="height:100%; width:'+overWidth+'%; background:#F0997B;"></div>'
+      + (isOver ? '<div style="position:absolute; top:0; left:'+includedWidth+'%; width:2px; height:100%; background:#111;"></div>' : '')
+      + '</div>'
+      + '</div>';
+  }
+  var range = ttAllTimeRange();
+  var hours = ttHoursForProjectInRange(p.id, range);
+  var revenue = Math.round(ttProjectRevenueForRange(p.id, range));
+  return '<div style="display:flex; justify-content:space-between; align-items:flex-end; '+topBorder+'">'
+    + '<div><p style="font-size:11px; margin:0;" class="muted">Temps total</p><p style="font-size:14px; font-weight:500; margin:2px 0 0;">'+ttrFormatHours(hours)+'</p></div>'
+    + '<div style="text-align:right;"><p style="font-size:11px; margin:0;" class="muted">Revenu total</p><p style="font-size:14px; font-weight:500; margin:2px 0 0;">'+revenue.toLocaleString("fr-FR")+' €</p></div>'
+    + '</div>';
+}
+function clientAvatarHTML(c, size){
+  size = size || 28;
+  if(!c){
+    return '<span style="width:'+size+'px; height:'+size+'px; border-radius:50%; background:#F1EFE8; display:inline-block; flex-shrink:0;"></span>';
+  }
+  if(c.logo){
+    return '<img src="'+c.logo+'" style="width:'+size+'px; height:'+size+'px; border-radius:50%; object-fit:cover; flex-shrink:0;" />';
+  }
+  var idx = clientsData.indexOf(c) % clientColors.length;
+  return '<span style="width:'+size+'px; height:'+size+'px; border-radius:50%; background:'+clientColors[idx]+'; display:inline-flex; align-items:center; justify-content:center; font-size:'+Math.round(size*0.4)+'px; font-weight:500; color:'+clientTextColors[idx]+'; flex-shrink:0;">'+clientInitials(c.name)+'</span>';
+}
+function ttpCard(p){
+  var c = clientById(p.clientId);
+  var rate = projectRateInfo(p);
+  var subLine = (c?c.name:"—") + (p.billingMode==="budget" ? "" : " · "+rate.text);
+  return '<div style="border:1px solid #E5E3DA; border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:14px; cursor:pointer;" onclick="openProjectDetail(\''+p.id+'\')">'
+    + '<div style="display:flex; align-items:center; justify-content:space-between;">'
+    + '<div style="display:flex; align-items:center; gap:8px; min-width:0;">'+clientAvatarHTML(c, 28)+'<span style="font-size:14px;">'+p.name+'</span></div>'
+    + '<button class="btn btn-sm" onclick="event.stopPropagation(); openProjectModal(\''+p.id+'\')">Modifier</button>'
+    + '</div>'
+    + '<p style="font-size:12px; margin:0;" class="muted">'+subLine+'</p>'
+    + projectMetricSection(p)
+    + '</div>';
+}
+function openProjectDetail(id){
+  var p = projectsData.filter(function(x){ return x.id===id; })[0];
+  if(!p) return;
+  var c = clientById(p.clientId);
+  var rate = projectRateInfo(p);
+  document.getElementById("pd-avatar").innerHTML = clientAvatarHTML(c, 40);
+  document.getElementById("pd-name").textContent = p.name;
+  document.getElementById("pd-client").textContent = (c ? c.name : "—") + (p.billingMode==="budget" ? "" : " · "+rate.text);
+  document.getElementById("pd-metrics").innerHTML = '<div style="border:1px solid #E5E3DA; border-radius:10px; padding:14px 16px;">'+projectMetricSection(p, true)+'</div>';
+  var entries = timeEntries.filter(function(e){ return e.projectId===id; }).slice().sort(function(a,b){ return b.dateISO.localeCompare(a.dateISO); });
+  document.getElementById("pd-entries").innerHTML = entries.length
+    ? entries.map(function(e){
+        var dd = new Date(e.dateISO+"T12:00:00");
+        var dateLabel = (dd.getDate()<10?"0":"")+dd.getDate()+"/"+((dd.getMonth()+1)<10?"0":"")+(dd.getMonth()+1);
+        return '<div style="display:flex; font-size:13px; padding:8px 0; border-bottom:1px solid #F1EFE8;"><span style="width:60px;" class="muted">'+dateLabel+'</span><span style="flex:1; padding:0 12px;">'+(e.comment||"—")+'</span><span style="width:60px; text-align:right;">'+ttrFormatHours(ttsCurrentSeconds(e)/3600)+'</span></div>';
+      }).join("")
+    : '<p style="font-size:13px; padding:16px 0; text-align:center;" class="muted">Aucune entrée récente.</p>';
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  document.getElementById("project-detail-view").classList.add("active");
+}
+function closeProjectDetail(){
+  document.getElementById("project-detail-view").classList.remove("active");
+  document.querySelector('.view[data-view="projects"]').classList.add("active");
+}
+function ttpTabSwitch(el){
+  document.querySelectorAll('[data-status]').forEach(function(t){ t.classList.remove("active"); });
+  el.classList.add("active");
+  ttpCurrentStatus = el.getAttribute("data-status");
+  ttpRender();
+}
+function ttpRender(){
+  persistState();
+  ttpPopulateClientFilter();
+  var search = document.getElementById("ttp-search").value.toLowerCase();
+  var clientFilter = document.getElementById("ttp-client").value;
+  var sort = document.getElementById("ttp-sort").value;
+  var list = projectsData.filter(function(p){
+    var archived = ttpCurrentStatus==="archived";
+    if(p.archived !== archived) return false;
+    var c = clientById(p.clientId);
+    var cName = c ? c.name : "";
+    var m1 = p.name.toLowerCase().indexOf(search)!==-1 || cName.toLowerCase().indexOf(search)!==-1;
+    var m2 = clientFilter==="all" || p.clientId===clientFilter;
+    return m1 && m2;
+  });
+  list.sort(function(a,b){
+    var ca = clientById(a.clientId), cb = clientById(b.clientId);
+    if(sort==="client") return (ca?ca.name:"").localeCompare(cb?cb.name:"");
+    return a.name.localeCompare(b.name);
+  });
+  document.getElementById("ttp-list").innerHTML = list.map(ttpCard).join("") || '<p style="font-size:13px; grid-column:1/-1;" class="muted">Aucun projet trouvé.</p>';
+}
+
+// ---- Rendu Clients ----
+function renderClients(){
+  persistState();
+  var search = document.getElementById("cl-search").value.toLowerCase();
+  var list = clientsData.filter(function(c){ return c.name.toLowerCase().indexOf(search)!==-1; });
+  var html = list.map(function(c){
+    var count = projectsData.filter(function(p){ return p.clientId===c.id; }).length;
+    var rate = clientBillingLabel(c.billing);
+    var badge = rate.badge ? '<span class="badge-forfait">'+rate.text+'</span>' : '<span style="font-size:13px;" class="muted">'+rate.text+'</span>';
+    return '<div style="display:grid; grid-template-columns:1fr 160px 140px 70px 90px; column-gap:16px; padding:12px 0; border-bottom:1px solid #F1EFE8; align-items:center;">'
+      + '<div style="display:flex; align-items:center; gap:10px; min-width:0;">'
+      + clientAvatarHTML(c, 40)
+      + '<span style="font-size:14px;">'+c.name+'</span>'
+      + '</div>'
+      + '<span style="font-size:13px;" class="muted">'+(c.contact || "—")+'</span>'
+      + '<span>'+badge+'</span>'
+      + '<span style="font-size:13px; text-align:right;" class="muted">'+count+'</span>'
+      + '<span style="text-align:right;"><button class="btn btn-sm" onclick="openClientModal(false,\''+c.id+'\')">Modifier</button></span>'
+      + '</div>';
+  }).join("");
+  document.getElementById("cl-list").innerHTML = html || '<p style="font-size:13px;" class="muted">Aucun client trouvé.</p>';
+}
+
+// ---- Modale Client ----
+var clientModalEditId = null;
+var clientModalFromProject = false;
+var cfLogoDataUrl = null;
+function cfLogoChange(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    cfLogoDataUrl = ev.target.result;
+    document.getElementById("cf-logo-preview").innerHTML = '<img src="'+cfLogoDataUrl+'" style="width:100%; height:100%; object-fit:cover;" />';
+    document.getElementById("cf-logo-remove").style.display = "inline";
+  };
+  reader.readAsDataURL(file);
+}
+function cfLogoRemove(){
+  cfLogoDataUrl = null;
+  document.getElementById("cf-logo-input").value = "";
+  var name = document.getElementById("cf-name").value.trim();
+  document.getElementById("cf-logo-preview").innerHTML = name ? clientInitials(name) : "";
+  document.getElementById("cf-logo-remove").style.display = "none";
+}
+function cfBillingSwitch(el){
+  document.querySelectorAll("#client-modal .toggle-btn").forEach(function(b){ b.classList.remove("active"); });
+  el.classList.add("active");
+  var bg = document.getElementById("cf-billing-bg");
+  bg.style.left = el.offsetLeft+"px";
+  bg.style.width = el.offsetWidth+"px";
+  var isRetainer = el.getAttribute("data-billing")==="retainer";
+  document.getElementById("cf-rate-fields").style.display = isRetainer ? "none" : "flex";
+  document.getElementById("cf-retainer-fields").style.display = isRetainer ? "block" : "none";
+}
+function openClientModal(fromProject, editId){
+  clientModalFromProject = !!fromProject;
+  clientModalEditId = editId || null;
+  if(clientModalFromProject){
+    document.getElementById("project-modal").classList.remove("open");
+  }
+  var c = editId ? clientById(editId) : null;
+  document.getElementById("client-modal-title").textContent = c ? "Modifier le client" : "Nouveau client";
+  document.getElementById("cf-name").value = c ? c.name : "";
+  document.getElementById("cf-contact").value = c ? c.contact : "";
+  document.getElementById("cf-email").value = c ? c.email : "";
+  document.getElementById("cf-phone").value = c ? c.phone : "";
+  document.getElementById("cf-notes").value = c ? c.notes : "";
+  cfLogoDataUrl = (c && c.logo) ? c.logo : null;
+  document.getElementById("cf-logo-input").value = "";
+  document.getElementById("cf-logo-preview").innerHTML = cfLogoDataUrl
+    ? '<img src="'+cfLogoDataUrl+'" style="width:100%; height:100%; object-fit:cover;" />'
+    : (c ? clientInitials(c.name) : "");
+  document.getElementById("cf-logo-remove").style.display = cfLogoDataUrl ? "inline" : "none";
+  var isRetainer = c && c.billing.type==="retainer";
+  document.querySelectorAll("#client-modal .toggle-btn").forEach(function(b){
+    b.classList.toggle("active", (b.getAttribute("data-billing")==="retainer")===isRetainer);
+  });
+  document.getElementById("cf-rate-fields").style.display = isRetainer ? "none" : "flex";
+  document.getElementById("cf-retainer-fields").style.display = isRetainer ? "block" : "none";
+  document.getElementById("cf-rate-unit").value = (c && !isRetainer) ? c.billing.unit : "day";
+  document.getElementById("cf-rate-amount").value = (c && !isRetainer) ? c.billing.amount : "";
+  document.getElementById("cf-retainer-amount").value = (c && isRetainer) ? c.billing.monthlyAmount : "";
+  document.getElementById("cf-retainer-days").value = (c && isRetainer) ? c.billing.includedDays : "";
+  document.getElementById("cf-retainer-overage").value = (c && isRetainer) ? c.billing.overageRate : "";
+  var cfDeleteBtn = document.getElementById("cf-delete-btn");
+  cfDeleteBtn.style.display = c ? "block" : "none";
+  document.getElementById("cf-confirm-body").style.display = "none";
+  document.getElementById("cf-form-body").style.display = "block";
+  document.getElementById("client-modal").classList.add("open");
+  setTimeout(function(){
+    var active = document.querySelector("#client-modal .toggle-btn.active");
+    var bg = document.getElementById("cf-billing-bg");
+    if(active && bg){ bg.style.left = active.offsetLeft+"px"; bg.style.width = active.offsetWidth+"px"; }
+  }, 0);
+}
+function closeClientModal(){
+  document.getElementById("client-modal").classList.remove("open");
+  if(clientModalFromProject){
+    document.getElementById("project-modal").classList.add("open");
+    clientModalFromProject = false;
+  }
+}
+function saveClient(){
+  var name = document.getElementById("cf-name").value.trim();
+  if(!name) return;
+  var isRetainer = document.querySelector('#client-modal .toggle-btn[data-billing="retainer"]').classList.contains("active");
+  var billing = isRetainer
+    ? {type:"retainer", monthlyAmount:Number(document.getElementById("cf-retainer-amount").value)||0, includedDays:Number(document.getElementById("cf-retainer-days").value)||0, overageRate:Number(document.getElementById("cf-retainer-overage").value)||0}
+    : {type:"rate", unit:document.getElementById("cf-rate-unit").value, amount:Number(document.getElementById("cf-rate-amount").value)||0};
+  var data = {
+    name:name,
+    contact:document.getElementById("cf-contact").value.trim(),
+    email:document.getElementById("cf-email").value.trim(),
+    phone:document.getElementById("cf-phone").value.trim(),
+    notes:document.getElementById("cf-notes").value.trim(),
+    logo:cfLogoDataUrl,
+    billing:billing
+  };
+  var newId = clientModalEditId;
+  if(clientModalEditId){
+    var existing = clientById(clientModalEditId);
+    Object.assign(existing, data);
+  } else {
+    newId = "c"+(clientsData.length+1)+"_"+Date.now();
+    clientsData.push(Object.assign({id:newId}, data));
+  }
+  document.getElementById("client-modal").classList.remove("open");
+  renderClients();
+  if(clientModalFromProject){
+    ttpPopulateClientSelect();
+    document.getElementById("pf-client").value = newId;
+    document.getElementById("project-modal").classList.add("open");
+    clientModalFromProject = false;
+  } else {
+    ttpRender();
+  }
+}
+function deleteClientConfirmed(){
+  var idx = clientsData.findIndex(function(x){ return x.id===clientModalEditId; });
+  if(idx!==-1) clientsData.splice(idx,1);
+  document.getElementById("client-modal").classList.remove("open");
+  renderClients();
+  ttpRender();
+}
+
+// ---- Modale Projet ----
+var projectModalEditId = null;
+var projectModalFromTimer = false;
+function ttpPopulateClientSelect(){
+  var sel = document.getElementById("pf-client");
+  var current = sel.value;
+  sel.innerHTML = clientsData.map(function(c){ return '<option value="'+c.id+'">'+c.name+'</option>'; }).join("");
+  if(current) sel.value = current;
+}
+function pfBillingSwitch(mode){
+  document.getElementById("pf-custom-fields").style.display = mode==="custom" ? "flex" : "none";
+  document.getElementById("pf-budget-fields").style.display = mode==="budget" ? "block" : "none";
+}
+function openProjectModal(editId, fromTimer){
+  projectModalEditId = editId || null;
+  projectModalFromTimer = !!fromTimer;
+  var p = editId ? projectsData.filter(function(x){ return x.id===editId; })[0] : null;
+  document.getElementById("project-modal-title").textContent = p ? "Modifier le projet" : "Nouveau projet";
+  ttpPopulateClientSelect();
+  document.getElementById("pf-name").value = p ? p.name : "";
+  if(p) document.getElementById("pf-client").value = p.clientId;
+  else if(projectModalFromTimer) document.getElementById("pf-client").value = document.getElementById("qs-client").value;
+  var mode = p ? p.billingMode : "inherit";
+  document.querySelectorAll('input[name="pf-billing"]').forEach(function(r){ r.checked = (r.value===mode); });
+  pfBillingSwitch(mode);
+  document.getElementById("pf-custom-unit").value = p && p.customUnit ? p.customUnit : "day";
+  document.getElementById("pf-custom-amount").value = p && p.customAmount ? p.customAmount : "";
+  document.getElementById("pf-budget-amount").value = p && p.budgetAmount ? p.budgetAmount : "";
+  var archiveBtn = document.getElementById("pf-archive-btn");
+  var manageRow = document.getElementById("pf-manage-row");
+  if(p){
+    manageRow.style.display = "flex";
+    archiveBtn.textContent = p.archived ? "Désarchiver le projet" : "Archiver le projet";
+  } else {
+    manageRow.style.display = "none";
+  }
+  document.getElementById("pf-confirm-body").style.display = "none";
+  document.getElementById("pf-form-body").style.display = "block";
+  if(projectModalFromTimer) document.getElementById("timer-modal").classList.remove("open");
+  document.getElementById("project-modal").classList.add("open");
+}
+function deleteProjectConfirmed(){
+  var idx = projectsData.findIndex(function(x){ return x.id===projectModalEditId; });
+  if(idx!==-1) projectsData.splice(idx,1);
+  document.getElementById("project-modal").classList.remove("open");
+  ttpRender();
+}
+function toggleArchiveProject(){
+  var p = projectsData.filter(function(x){ return x.id===projectModalEditId; })[0];
+  if(!p) return;
+  p.archived = !p.archived;
+  closeProjectModal();
+  ttpRender();
+}
+function closeProjectModal(){
+  document.getElementById("project-modal").classList.remove("open");
+  if(projectModalFromTimer){
+    document.getElementById("timer-modal").classList.add("open");
+    projectModalFromTimer = false;
+  }
+}
+function saveProject(){
+  var name = document.getElementById("pf-name").value.trim();
+  if(!name) return;
+  var mode = document.querySelector('input[name="pf-billing"]:checked').value;
+  var data = {
+    name:name,
+    clientId:document.getElementById("pf-client").value,
+    billingMode:mode,
+    customUnit:document.getElementById("pf-custom-unit").value,
+    customAmount:Number(document.getElementById("pf-custom-amount").value)||0,
+    budgetAmount:Number(document.getElementById("pf-budget-amount").value)||0
+  };
+  var newId = projectModalEditId;
+  if(projectModalEditId){
+    Object.assign(projectsData.filter(function(x){ return x.id===projectModalEditId; })[0], data);
+  } else {
+    newId = "p"+Date.now();
+    projectsData.push(Object.assign({id:newId, color:"#A78BFA", archived:false}, data));
+  }
+  document.getElementById("project-modal").classList.remove("open");
+  ttpRender();
+  if(projectModalFromTimer){
+    qsPopulateClients();
+    document.getElementById("qs-client").value = data.clientId;
+    qsPopulateProjects();
+    document.getElementById("qs-project").value = newId;
+    document.getElementById("timer-modal").classList.add("open");
+    projectModalFromTimer = false;
+  }
+}
+
+ttpRender();
+renderClients();
+
+
+function ttrFormatHours(h){ var totalMinutes=Math.round(h*60); var hh=Math.floor(totalMinutes/60); var mm=totalMinutes%60; return (hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm; }
+function ttrFormatEUR(v){ return Math.round(v).toLocaleString("fr-FR")+" €"; }
+var ttrClientColors = ["#A78BFA","#5DCAA5","#F0997B","#7CA8E0","#E0C15D","#E07C9B"];
+function ttrClientColorFor(clientId){
+  var idx = clientsData.findIndex(function(c){ return c.id===clientId; });
+  return ttrClientColors[(idx<0?0:idx) % ttrClientColors.length];
+}
+function ttrTypeBadge(type){
+  if(type==="Forfait") return '<span class="badge-forfait" style="justify-self:start; width:fit-content;">Forfait</span>';
+  if(type==="Hors-forfait") return '<span class="badge-forfait" style="justify-self:start; width:fit-content; background:#FAECE7; color:#712B13;">Hors-forfait</span>';
+  return '<span class="badge-forfait" style="justify-self:start; width:fit-content; background:#F1EFE8; color:#5F5E5A;">Standard</span>';
+}
+function ttrPopulateClientFilterReports(){
+  var sel = document.getElementById("ttr-client-filter");
+  var current = sel.value || "all";
+  sel.innerHTML = '<option value="all">Tous les clients</option>' + clientsData.map(function(c){ return '<option value="'+c.id+'">'+c.name+'</option>'; }).join("");
+  sel.value = current;
+}
+function ttrRenderAll(){
+  persistState();
+  ttrPopulateClientFilterReports();
+  var clientFilter = document.getElementById("ttr-client-filter").value;
+  var range = ttrPeriodRange();
+  var clientIds = clientsData.filter(function(c){ return clientFilter==="all" || c.id===clientFilter; }).map(function(c){ return c.id; });
+
+  var clientAgg = {};
+  clientIds.forEach(function(cid){
+    var c = clientById(cid);
+    var projects = projectsData.filter(function(p){ return p.clientId===cid; });
+    var hours=0, revenue=0, projList=[];
+    projects.forEach(function(p){
+      var ph = ttHoursForProjectInRange(p.id, range);
+      var pr = ttProjectRevenueForRange(p.id, range);
+      if(ph>0 || pr>0){ projList.push({ id:p.id, name:p.name, hours:ph, revenue:pr }); }
+      hours += ph; revenue += pr;
+    });
+    if(hours>0 || revenue>0){
+      clientAgg[cid] = { id:cid, name:c.name, hours:hours, revenue:revenue, isRetainer:c.billing.type==="retainer", billing:c.billing, projects:projList };
+    }
+  });
+  var activeIds = Object.keys(clientAgg);
+
+  var totalHours=0, totalRevenue=0;
+  activeIds.forEach(function(cid){ totalHours += clientAgg[cid].hours; totalRevenue += clientAgg[cid].revenue; });
+  document.getElementById("ttr-kpi-hours").textContent = ttrFormatHours(totalHours);
+  document.getElementById("ttr-kpi-revenue").textContent = ttrFormatEUR(totalRevenue);
+  document.getElementById("ttr-ring-center").textContent = ttrFormatHours(totalHours);
+
+  var cumulative=0, gradientParts=[], legendHTML="";
+  activeIds.forEach(function(cid){
+    var d = clientAgg[cid];
+    var color = ttrClientColorFor(cid);
+    var pct = totalHours>0 ? (d.hours/totalHours*100) : 0;
+    gradientParts.push(color+" "+cumulative.toFixed(1)+"% "+(cumulative+pct).toFixed(1)+"%");
+    cumulative += pct;
+    legendHTML += '<div style="display:flex; align-items:center; gap:8px;"><span class="dot" style="background:'+color+';"></span><span style="font-size:13px;">'+d.name+" — "+ttrFormatHours(d.hours)+" — "+Math.round(pct)+'%</span></div>';
+  });
+  document.getElementById("ttr-ring").style.background = activeIds.length ? "conic-gradient("+gradientParts.join(", ")+")" : "#F1EFE8";
+  document.getElementById("ttr-legend").innerHTML = legendHTML;
+
+  var noDataMsg = '<p style="font-size:13px; padding:24px 0; text-align:center;" class="muted">Aucune donnée pour cette période.</p>';
+
+  var clientsHTML = '<div style="display:grid; grid-template-columns:1fr 130px 70px 90px; padding:0 0 8px; font-size:11px; color:#B4B2A9; text-transform:uppercase; letter-spacing:0.03em;"><span>Client</span><span>Type</span><span style="text-align:right;">Temps</span><span style="text-align:right;">Revenu</span></div>';
+  activeIds.forEach(function(cid){
+    var d = clientAgg[cid];
+    if(d.isRetainer){
+      var agg = { forfaitHours:0, overageHours:0, forfaitAmount:0, overageAmount:0 };
+      d.projects.forEach(function(pj){
+        var s = ttRetainerSplitForRange(pj.id, range, d.billing);
+        agg.forfaitHours+=s.forfaitHours; agg.overageHours+=s.overageHours; agg.forfaitAmount+=s.forfaitAmount; agg.overageAmount+=s.overageAmount;
+      });
+      clientsHTML += '<div style="display:grid; grid-template-columns:1fr 130px 70px 90px; padding:12px 0; border-bottom:1px solid #F1EFE8; align-items:center;"><span style="font-size:14px;">'+d.name+'</span>'+ttrTypeBadge("Forfait")+'<span style="font-size:13px; text-align:right;" class="muted">'+ttrFormatHours(agg.forfaitHours)+'</span><span style="font-size:13px; font-weight:500; text-align:right;">'+ttrFormatEUR(agg.forfaitAmount)+'</span></div>';
+      clientsHTML += '<div style="display:grid; grid-template-columns:1fr 130px 70px 90px; padding:12px 0; border-bottom:1px solid #F1EFE8; align-items:center;"><span style="font-size:14px;">'+d.name+'</span>'+ttrTypeBadge("Hors-forfait")+'<span style="font-size:13px; text-align:right;" class="muted">'+ttrFormatHours(agg.overageHours)+'</span><span style="font-size:13px; font-weight:500; text-align:right;">'+ttrFormatEUR(agg.overageAmount)+'</span></div>';
+    } else {
+      clientsHTML += '<div style="display:grid; grid-template-columns:1fr 130px 70px 90px; padding:12px 0; border-bottom:1px solid #F1EFE8; align-items:center;"><span style="font-size:14px;">'+d.name+'</span>'+ttrTypeBadge("Standard")+'<span style="font-size:13px; text-align:right;" class="muted">'+ttrFormatHours(d.hours)+'</span><span style="font-size:13px; font-weight:500; text-align:right;">'+ttrFormatEUR(d.revenue)+'</span></div>';
+    }
+  });
+  if(activeIds.length){
+    clientsHTML += '<div style="display:grid; grid-template-columns:1fr 130px 70px 90px; padding:14px 16px; margin-top:6px; background:#F1EFE8; border-radius:8px; align-items:center;"><span style="font-size:14px; font-weight:600;">Total</span><span></span><span style="font-size:14px; font-weight:600; text-align:right;">'+ttrFormatHours(totalHours)+'</span><span style="font-size:14px; font-weight:600; text-align:right;">'+ttrFormatEUR(totalRevenue)+'</span></div>';
+  }
+  document.getElementById("ttr-panel-clients").innerHTML = activeIds.length ? clientsHTML : noDataMsg;
+
+  var projectsHTML = '<div style="display:grid; grid-template-columns:1fr 110px 100px 60px 80px; padding:0 0 8px; font-size:11px; color:#B4B2A9; text-transform:uppercase; letter-spacing:0.03em;"><span>Projet</span><span>Client</span><span>Type</span><span style="text-align:right;">Temps</span><span style="text-align:right;">Revenu</span></div>';
+  activeIds.forEach(function(cid){
+    var d = clientAgg[cid];
+    d.projects.forEach(function(pj){
+      if(d.isRetainer){
+        var s = ttRetainerSplitForRange(pj.id, range, d.billing);
+        projectsHTML += '<div style="display:grid; grid-template-columns:1fr 110px 100px 60px 80px; padding:12px 0; border-bottom:1px solid #F1EFE8; align-items:center;"><span style="font-size:14px;">'+pj.name+'</span><span style="font-size:13px;" class="muted">'+d.name+'</span>'+ttrTypeBadge("Forfait")+'<span style="font-size:13px; text-align:right;" class="muted">'+ttrFormatHours(s.forfaitHours)+'</span><span style="font-size:13px; font-weight:500; text-align:right;">'+ttrFormatEUR(s.forfaitAmount)+'</span></div>';
+        projectsHTML += '<div style="display:grid; grid-template-columns:1fr 110px 100px 60px 80px; padding:12px 0; border-bottom:1px solid #F1EFE8; align-items:center;"><span style="font-size:14px;">'+pj.name+'</span><span style="font-size:13px;" class="muted">'+d.name+'</span>'+ttrTypeBadge("Hors-forfait")+'<span style="font-size:13px; text-align:right;" class="muted">'+ttrFormatHours(s.overageHours)+'</span><span style="font-size:13px; font-weight:500; text-align:right;">'+ttrFormatEUR(s.overageAmount)+'</span></div>';
+      } else {
+        projectsHTML += '<div style="display:grid; grid-template-columns:1fr 110px 100px 60px 80px; padding:12px 0; border-bottom:1px solid #F1EFE8; align-items:center;"><span style="font-size:14px;">'+pj.name+'</span><span style="font-size:13px;" class="muted">'+d.name+'</span>'+ttrTypeBadge("Standard")+'<span style="font-size:13px; text-align:right;" class="muted">'+ttrFormatHours(pj.hours)+'</span><span style="font-size:13px; font-weight:500; text-align:right;">'+ttrFormatEUR(pj.revenue)+'</span></div>';
+      }
+    });
+  });
+  if(activeIds.length){
+    projectsHTML += '<div style="display:grid; grid-template-columns:1fr 110px 100px 60px 80px; padding:14px 16px; margin-top:6px; background:#F1EFE8; border-radius:8px; align-items:center;"><span style="font-size:14px; font-weight:600;">Total</span><span></span><span></span><span style="font-size:14px; font-weight:600; text-align:right;">'+ttrFormatHours(totalHours)+'</span><span style="font-size:14px; font-weight:600; text-align:right;">'+ttrFormatEUR(totalRevenue)+'</span></div>';
+  }
+  document.getElementById("ttr-panel-projects").innerHTML = activeIds.length ? projectsHTML : noDataMsg;
+}
+function ttrTab(el){
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+  el.classList.add("active");
+  var target = el.getAttribute("data-tab");
+  document.getElementById("ttr-panel-clients").style.display = target==="clients" ? "block" : "none";
+  document.getElementById("ttr-panel-projects").style.display = target==="projects" ? "block" : "none";
+}
+var ttrMonthNames = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+var ttrOffset = { week:0, month:0, quarter:0, year:0 };
+function ttrFormatMonth(offset){
+  var d = new Date(); d.setDate(1); d.setMonth(d.getMonth()+offset);
+  var label = ttrMonthNames[d.getMonth()];
+  return label.charAt(0).toUpperCase()+label.slice(1)+" "+d.getFullYear();
+}
+function ttrFormatWeek(offset){
+  var d = new Date(); d.setDate(d.getDate()+offset*7);
+  var diffToMonday = (d.getDay()===0 ? -6 : 1-d.getDay());
+  var monday = new Date(d); monday.setDate(d.getDate()+diffToMonday);
+  var sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+  return monday.getDate()+" "+ttrMonthNames[monday.getMonth()].slice(0,3)+" – "+sunday.getDate()+" "+ttrMonthNames[sunday.getMonth()].slice(0,3)+" "+sunday.getFullYear();
+}
+function ttrFormatQuarter(offset){
+  var d = new Date(); d.setDate(1); d.setMonth(d.getMonth()+offset*3);
+  var q = Math.floor(d.getMonth()/3)+1;
+  var startMonth = (q-1)*3;
+  return "T"+q+" "+d.getFullYear()+" ("+ttrMonthNames[startMonth].slice(0,3)+"–"+ttrMonthNames[startMonth+2].slice(0,3)+")";
+}
+function ttrFormatYear(offset){
+  return String(new Date().getFullYear()+offset);
+}
+function ttrCurrentLabel(){
+  var g = document.getElementById("ttr-granularity").value;
+  var off = ttrOffset[g];
+  if(g==="week") return ttrFormatWeek(off);
+  if(g==="quarter") return ttrFormatQuarter(off);
+  if(g==="year") return ttrFormatYear(off);
+  return ttrFormatMonth(off);
+}
+function ttrPeriodRange(){
+  var g = document.getElementById("ttr-granularity").value;
+  var off = ttrOffset[g];
+  var now = new Date();
+  if(g==="week"){
+    var d = new Date(now); d.setDate(d.getDate()+off*7);
+    var diffToMonday = (d.getDay()===0?-6:1-d.getDay());
+    var start = new Date(d); start.setDate(d.getDate()+diffToMonday); start.setHours(0,0,0,0);
+    var end = new Date(start); end.setDate(start.getDate()+6); end.setHours(23,59,59,999);
+    return { start:start, end:end };
+  }
+  if(g==="quarter"){
+    var base = new Date(now.getFullYear(), now.getMonth()+off*3, 1);
+    var q = Math.floor(base.getMonth()/3);
+    return { start:new Date(base.getFullYear(), q*3, 1), end:new Date(base.getFullYear(), q*3+3, 0, 23,59,59,999) };
+  }
+  if(g==="year"){
+    var y = now.getFullYear()+off;
+    return { start:new Date(y,0,1), end:new Date(y,11,31,23,59,59,999) };
+  }
+  return { start:new Date(now.getFullYear(), now.getMonth()+off, 1), end:new Date(now.getFullYear(), now.getMonth()+off+1, 0, 23,59,59,999) };
+}
+function ttrGranularityChange(){
+  document.getElementById("ttr-period-label").textContent = ttrCurrentLabel();
+  ttrRenderAll();
+}
+function ttrPeriodNav(dir){
+  var g = document.getElementById("ttr-granularity").value;
+  ttrOffset[g] += dir;
+  document.getElementById("ttr-period-label").textContent = ttrCurrentLabel();
+  ttrRenderAll();
+}
+function ttrDateLabel(dateISO){
+  var dd = new Date(dateISO+"T12:00:00");
+  return (dd.getDate()<10?"0":"")+dd.getDate()+"/"+((dd.getMonth()+1)<10?"0":"")+(dd.getMonth()+1);
+}
+function ttrBuildDetailedRows(clientIds, range){
+  var rows = [];
+  var grandTotal = 0;
+  clientIds.forEach(function(cid){
+    var c = clientById(cid);
+    var projects = projectsData.filter(function(p){ return p.clientId===cid; });
+    var clientTotal = 0, clientHasData = false;
+    projects.forEach(function(p){
+      var entries = ttEntriesInRange(range, p.id).slice().sort(function(a,b){ return a.dateISO.localeCompare(b.dateISO); });
+      if(!entries.length) return;
+      clientHasData = true;
+      entries.forEach(function(e){
+        rows.push([c.name, p.name, ttrDateLabel(e.dateISO), ttrFormatHours(ttsCurrentSeconds(e)/3600), e.comment||""]);
+      });
+      var projectTotal = ttProjectRevenueForRange(p.id, range);
+      rows.push([c.name, p.name, "", "", "Sous-total "+p.name+" — "+ttrFormatEUR(projectTotal)]);
+      clientTotal += projectTotal;
+    });
+    if(clientHasData){
+      rows.push([c.name, "", "", "", "Sous-total "+c.name+" — "+ttrFormatEUR(clientTotal)]);
+      grandTotal += clientTotal;
+    }
+  });
+  rows.push(["", "", "", "", "Total général — "+ttrFormatEUR(grandTotal)]);
+  return rows;
+}
+function ttrBuildReportHTML(clientIds, range, periodLabel, clientLabel, totalHours, totalRevenue){
+  var html = '<div style="display:flex; align-items:center; gap:8px; margin-bottom:36px;">'
+    + '<span style="width:26px; height:26px; border-radius:7px; background:#000; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:600;">T</span>'
+    + '<span style="font-size:15px; font-weight:600;">TimeTrack</span>'
+    + '</div>'
+    + '<p style="font-size:24px; font-weight:600; margin:0 0 4px;">Rapport de temps</p>'
+    + '<p style="font-size:14px; color:#5F5E5A; margin:0 0 28px;">'+periodLabel+' — '+clientLabel+'</p>'
+    + '<div style="display:flex; gap:16px; margin-bottom:36px;">'
+    + '<div style="flex:1; background:#F1EFE8; border-radius:10px; padding:16px 20px;"><p style="font-size:11px; color:#5F5E5A; text-transform:uppercase; letter-spacing:0.03em; margin:0 0 6px;">Temps total</p><p style="font-size:26px; font-weight:600; margin:0;">'+ttrFormatHours(totalHours)+'</p></div>'
+    + '<div style="flex:1; background:#F1EFE8; border-radius:10px; padding:16px 20px;"><p style="font-size:11px; color:#5F5E5A; text-transform:uppercase; letter-spacing:0.03em; margin:0 0 6px;">Revenu théorique</p><p style="font-size:26px; font-weight:600; margin:0;">'+ttrFormatEUR(totalRevenue)+'</p></div>'
+    + '</div>';
+  clientIds.forEach(function(cid){
+    var c = clientById(cid);
+    var projects = projectsData.filter(function(p){ return p.clientId===cid; });
+    var clientHours=0, clientHasData=false, projectBlocks="";
+    projects.forEach(function(p){
+      var entries = ttEntriesInRange(range, p.id).slice().sort(function(a,b){ return a.dateISO.localeCompare(b.dateISO); });
+      if(!entries.length) return;
+      clientHasData = true;
+      var projectTotal = ttProjectRevenueForRange(p.id, range);
+      clientHours += ttHoursForProjectInRange(p.id, range);
+      projectBlocks += '<p style="font-size:13px; font-weight:600; color:#3C3489; margin:16px 0 8px;">'+p.name+'</p>';
+      entries.forEach(function(e){
+        projectBlocks += '<div style="display:flex; font-size:12px; padding:6px 0; border-bottom:1px solid #F1EFE8;"><span style="width:60px; color:#5F5E5A;">'+ttrDateLabel(e.dateISO)+'</span><span style="flex:1; padding:0 12px;">'+(e.comment||"—")+'</span><span style="width:60px; text-align:right;">'+ttrFormatHours(ttsCurrentSeconds(e)/3600)+'</span></div>';
+      });
+      projectBlocks += '<div style="display:flex; justify-content:flex-end; font-size:12px; font-weight:600; padding:6px 0;"><span>Sous-total — '+ttrFormatEUR(projectTotal)+'</span></div>';
+    });
+    if(clientHasData){
+      html += '<div style="display:flex; justify-content:space-between; align-items:baseline; padding-bottom:8px; margin:28px 0 14px; border-bottom:2px solid #111;"><span style="font-size:16px; font-weight:600;">'+c.name+'</span><span style="font-size:13px; color:#5F5E5A;">'+ttrFormatHours(clientHours)+'</span></div>' + projectBlocks;
+    }
+  });
+  html += '<div style="display:flex; justify-content:space-between; align-items:center; background:#F1EFE8; border-radius:10px; padding:16px 20px; margin-top:24px;"><span style="font-size:14px; font-weight:700;">Total général</span><span style="font-size:16px; font-weight:700;">'+ttrFormatEUR(totalRevenue)+'</span></div>'
+    + '<p style="font-size:10px; color:#B4B2A9; margin-top:32px;">Généré avec TimeTrack — rapport indicatif de temps, hors facturation.</p>';
+  return html;
+}
+function ttrExport(format){
+  var clientFilter = document.getElementById("ttr-client-filter").value;
+  var range = ttrPeriodRange();
+  var clientIds = clientsData.filter(function(c){ return clientFilter==="all" || c.id===clientFilter; }).map(function(c){ return c.id; });
+  var label = clientFilter==="all" ? "tous les clients" : (clientById(clientFilter)||{name:"client"}).name;
+  var period = document.getElementById("ttr-period-label").textContent;
+  if(format==="CSV"){
+    var rows = ttrBuildDetailedRows(clientIds, range);
+    var csv = "Client;Projet;Date;Durée;Détail\n" + rows.map(function(r){ return r.join(";"); }).join("\n");
+    var blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "rapport-"+label.replace(/\s+/g,"-")+".csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } else if(format==="PDF"){
+    var totalHours = 0, totalRevenue = 0;
+    clientIds.forEach(function(cid){
+      projectsData.filter(function(p){ return p.clientId===cid; }).forEach(function(p){
+        totalHours += ttHoursForProjectInRange(p.id, range);
+        totalRevenue += ttProjectRevenueForRange(p.id, range);
+      });
+    });
+    var tpl = document.getElementById("report-template");
+    tpl.innerHTML = ttrBuildReportHTML(clientIds, range, period, label, totalHours, totalRevenue);
+    html2canvas(tpl, {scale:2, backgroundColor:"#ffffff"}).then(function(canvas){
+      var pdf = new window.jspdf.jsPDF("p", "pt", "a4");
+      var pageWidth = pdf.internal.pageSize.getWidth();
+      var imgWidth = pageWidth;
+      var imgHeight = canvas.height * (imgWidth / canvas.width);
+      var img = canvas.toDataURL("image/png");
+      var heightLeft = imgHeight;
+      var position = 0;
+      pdf.addImage(img, "PNG", 0, position, imgWidth, imgHeight);
+      heightLeft -= pdf.internal.pageSize.getHeight();
+      while(heightLeft > 0){
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(img, "PNG", 0, position, imgWidth, imgHeight);
+        heightLeft -= pdf.internal.pageSize.getHeight();
+      }
+      pdf.save("rapport-"+label.replace(/\s+/g,"-")+".pdf");
+    });
+  }
+}
+function persistState(){
+  try{
+    localStorage.setItem("tt_clients", JSON.stringify(clientsData));
+    localStorage.setItem("tt_projects", JSON.stringify(projectsData));
+    localStorage.setItem("tt_entries", JSON.stringify(timeEntries));
+    localStorage.setItem("tt_running", JSON.stringify({id: ttsRunningId, since: ttsRunningSince}));
+  }catch(e){ /* stockage indisponible, on continue sans planter */ }
+}
+function loadState(){
+  try{
+    var c = localStorage.getItem("tt_clients");
+    var p = localStorage.getItem("tt_projects");
+    var e = localStorage.getItem("tt_entries");
+    var r = localStorage.getItem("tt_running");
+    if(c) clientsData = JSON.parse(c);
+    if(p) projectsData = JSON.parse(p);
+    if(e) timeEntries = JSON.parse(e);
+    if(r){
+      var parsed = JSON.parse(r);
+      ttsRunningId = parsed.id;
+      ttsRunningSince = parsed.since || Date.now();
+    }
+  }catch(err){ /* rien de sauvegardé ou données corrompues : on garde l'état neutre */ }
+}
+loadState();
+ttrRenderAll();
+ttsRenderPeriod();
+ttsRenderEntries();
+setInterval(ttsRenderEntries, 1000);
+(function(){
+  var active = document.querySelector(".toggle-btn.active");
+  var bg = document.getElementById("tts-toggle-bg");
+  if(active && bg){ bg.style.left = active.offsetLeft+"px"; bg.style.width = active.offsetWidth+"px"; }
+})();
+</script>
+
+</body>
+</html>
