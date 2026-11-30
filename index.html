@@ -1019,29 +1019,16 @@ function projectMetricSection(p, hideTopBorder){
   var topBorder = hideTopBorder ? "" : "border-top:1px solid #F1EFE8; padding-top:8px;";
   var barBaseColor = "#A78BFA";
   if(isRetainer){
+    // Même notion que le rapport : valeur consommée = jours consommés × (forfait / jours inclus)
     var range = ttCurrentMonthRange();
     var split = ttRetainerSplitForRange(p.id, range);
-    var cs = ttClientRetainerSplit(c.id, range);
+    var dayValue = c.billing.includedDays>0 ? c.billing.monthlyAmount/c.billing.includedDays : 0;
+    var consumedValue = split.forfaitHours/TT_HOURS_PER_DAY*dayValue;
     var monthHours = split.forfaitHours + split.overageHours;
-    // La barre représente le forfait du client (partagé entre ses projets)
-    var includedDays = cs.available || c.billing.includedDays;
-    var usedDays = cs.usedDays;
-    var overDays = cs.overDays;
-    var total = Math.max(usedDays, includedDays, 1);
-    var includedWidth = Math.min(usedDays, includedDays)/total*100;
-    var overWidth = overDays/total*100;
-    var monthlyRevenue = split.forfaitAmount + split.overageAmount;
-    return '<div>'
-      + '<div style="display:flex; justify-content:space-between; align-items:flex-end; '+topBorder+'">'
+    return '<div style="display:flex; justify-content:space-between; align-items:flex-end; '+topBorder+'">'
       + '<div><p style="font-size:11px; margin:0;" class="muted">Temps ce mois-ci</p><p style="font-size:14px; font-weight:500; margin:2px 0 0;">'+ttrFormatHours(monthHours)+'</p></div>'
-      + '<div style="text-align:right;"><p style="font-size:11px; margin:0;" class="muted">Part du forfait ce mois-ci</p><p style="font-size:14px; font-weight:500; margin:2px 0 0;">'+Math.round(monthlyRevenue).toLocaleString("fr-FR")+' €</p></div>'
-      + '</div>'
-      + '<p style="font-size:11px; margin:10px 0 0;" class="muted">Forfait '+c.name+' : '+ttFormatDays(Math.min(usedDays, includedDays))+' / '+ttFormatDays(includedDays)+' j disponibles'+(overDays>0 ? ' <span style="color:#B3261E;">+'+ttFormatDays(overDays)+' j hors forfait</span>' : '')+'</p>'
-      + '<div style="position:relative; height:4px; border-radius:2px; overflow:hidden; margin-top:12px; display:flex;">'
-      + '<div style="height:100%; width:'+includedWidth+'%; background:'+barBaseColor+';"></div>'
-      + '<div style="height:100%; width:'+overWidth+'%; background:#F0997B;"></div>'
-      + (overDays>0 ? '<div style="position:absolute; top:0; left:'+includedWidth+'%; width:2px; height:100%; background:#111;"></div>' : '')
-      + '</div>'
+      + '<div style="text-align:right;"><p style="font-size:11px; margin:0;" class="muted">Consommé ce mois-ci</p><p style="font-size:14px; font-weight:500; margin:2px 0 0;">'+ttrFormatEUR(consumedValue)
+      + (split.overageAmount>0 ? ' <span style="color:#B3261E;">+'+ttrFormatEUR(split.overageAmount)+' hors forfait</span>' : '')+'</p></div>'
       + '</div>';
   }
   if(p.billingMode==="budget"){
@@ -1446,7 +1433,7 @@ function ttrRetainerUsageHTML(agg){
     + '<div style="height:6px; border-radius:3px; background:#F1EFE8; overflow:hidden;"><div style="height:100%; width:'+t.pct.toFixed(1)+'%; background:#A78BFA;"></div></div>'
     + '<div style="font-size:12px; margin-top:8px; line-height:1.7;">'
     + '<div>Consommé : <b>'+ttrFormatEUR(agg.consumedAmount)+'</b></div>'
-    + '<div>Reste : <b>'+ttrFormatEUR(agg.remainingAmount)+'</b></div>'
+    + '<div>Reste : <b>'+ttrFormatEUR(agg.remainingAmount)+'</b>'+(agg.carryIn>0 && agg.lastMonth ? ' <span class="muted">(dont '+ttrFormatEUR(agg.carryIn*agg.lastMonth.dayValue)+' reportés des mois précédents)</span>' : '')+'</div>'
     + '<div class="muted">'+ttQuarterLabel(agg)+'</div>'
     + '</div></div>';
 }
@@ -1695,7 +1682,7 @@ function ttrBuildReportHTML(clientIds, range, periodLabel, clientLabel, totalHou
     var ra = ttClientRetainerSplit(cid, range);
     if(clientHasData || ra.months>0){
       var usageLine = ra.months>0
-        ? '<p style="font-size:12px; color:#5F5E5A; margin:-6px 0 10px; line-height:1.7;">Consommé : '+ttrFormatEUR(ra.consumedAmount)+'<br>Reste : '+ttrFormatEUR(ra.remainingAmount)+'<br>'+ttQuarterLabel(ra)+'</p>'
+        ? '<p style="font-size:12px; color:#5F5E5A; margin:-6px 0 10px; line-height:1.7;">Consommé : '+ttrFormatEUR(ra.consumedAmount)+'<br>Reste : '+ttrFormatEUR(ra.remainingAmount)+(ra.carryIn>0 ? ' (dont '+ttrFormatEUR(ra.carryIn*ra.lastMonth.dayValue)+' reportés des mois précédents)' : '')+'<br>'+ttQuarterLabel(ra)+'</p>'
         : '';
       html += '<div style="display:flex; justify-content:space-between; align-items:baseline; padding-bottom:8px; margin:28px 0 14px; border-bottom:2px solid #111;"><span style="font-size:16px; font-weight:600;">'+c.name+'</span><span style="font-size:13px; color:#5F5E5A;">'+ttrFormatHours(clientHours)+'</span></div>' + usageLine + projectBlocks;
     }
